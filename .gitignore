@@ -1,0 +1,7 @@
+*.log
+.DS_Store
+dist/
+node_modules/
+src-tauri/gen/
+src-tauri/target/
+src/dev/fixture.json

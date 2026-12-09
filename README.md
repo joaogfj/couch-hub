@@ -1,0 +1,50 @@
+# Couch Hub
+
+Hub de jogos estilo console para jogar na TV pelo Sunshine/Moonlight. Junta Steam, Epic e GOG numa
+interface só, com capas, fundos animados e trailers, feita para controle e leve (Tauri + Solid).
+
+## O que faz
+
+- **Biblioteca unificada**: Steam (instalados pelo disco + conta inteira com a chave da Web API),
+  Epic (manifests + cache de catálogo do launcher) e GOG (registro + banco do GOG Galaxy).
+- **Instalado ou não**, progresso de download da Steam ao vivo, tempo de jogo e último acesso.
+- **Arte e trailers** da loja da Steam (jogos da Epic/GOG são casados pelo nome).
+- **Jogar / instalar** pelo próprio launcher de cada loja. A hub some enquanto o jogo roda e volta
+  quando ele fecha.
+- **Modo console**: tela cheia, e fecha tudo que come RAM em segundo plano (Discord, navegadores,
+  Spotify, Docker, Wallpaper Engine…), desliga o WSL e põe o Windows em alto desempenho. A lista é
+  configurável em Ajustes. Steam, Sunshine e processos do Windows nunca são fechados.
+- **Sunshine**: botão em Ajustes cadastra a hub como app. No Moonlight ela abre direto no modo console,
+  e ao encerrar a transmissão o Sunshine roda `couch-hub.exe --exit-console`, que desfaz o modo console.
+
+## Controles
+
+| Controle | Teclado | Ação |
+| --- | --- | --- |
+| D-pad / analógico | setas | Navegar |
+| A | Enter | Abrir / jogar |
+| B | Esc | Voltar (na tela inicial abre o menu) |
+| LB / RB | Q / E | Trocar de aba |
+| Y | Y | Ordenar a biblioteca |
+| Menu (☰) | F1 | Menu: modo console, atualizar, sair |
+| View (⧉) | Tab | Tela cheia / janela |
+
+## Desenvolvimento
+
+Requisitos: Node 22 + pnpm, Rust (rustup) e Visual Studio Build Tools com C++.
+
+```powershell
+pnpm install
+pnpm tauri dev          # app normal
+pnpm console            # já abre no modo console
+pnpm tauri build        # instalador em src-tauri/target/release/bundle/nsis
+```
+
+Só a interface no navegador, com dados falsos (não precisa de Rust):
+
+```powershell
+node src/dev/make-fixture.mjs   # gera src/dev/fixture.json com seus jogos da Steam
+pnpm dev                         # http://localhost:1420
+```
+
+Dados do app ficam em `%APPDATA%\couch-hub` (ajustes, cache de biblioteca e de arte).

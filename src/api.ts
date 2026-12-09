@@ -1,0 +1,92 @@
+import { invoke as tauriInvoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+
+// Fora do app (navegador comum em `pnpm dev`) usa um backend falso.
+const inTauri = "__TAURI_INTERNALS__" in window;
+async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  if (inTauri) return tauriInvoke<T>(cmd, args);
+  if (!import.meta.env.DEV) throw new Error("Couch Hub precisa rodar dentro do app");
+  const { mockInvoke } = await import("./dev/mock");
+  return (await mockInvoke(cmd, args)) as T;
+}
+
+export type Source = "steam" | "epic" | "gog";
+
+export interface Game {
+  id: string;
+  source: Source;
+  title: string;
+  installed: boolean;
+  installDir?: string;
+  sizeBytes?: number;
+  lastPlayed?: number;
+  playtimeMin?: number;
+  steamAppId?: number;
+  downloadProgress?: number;
+  installUri?: string;
+}
+
+export interface Meta {
+  appId: number;
+  name: string;
+  description: string;
+  developers: string[];
+  release?: number;
+  capsule?: string;
+  hero?: string;
+  header?: string;
+  logo?: string;
+  microTrailer?: string;
+  trailer?: string;
+  trailerPoster?: string;
+  screenshots: string[];
+}
+
+export interface KillEntry {
+  process: string;
+  label: string;
+  enabled: boolean;
+}
+
+export interface Settings {
+  steamApiKey: string;
+  steamId: string;
+  killList: KillEntry[];
+  shutdownWsl: boolean;
+  highPerformancePower: boolean;
+  restoreOnExit: boolean;
+  trailerSound: boolean;
+}
+
+export interface Status {
+  consoleActive: boolean;
+  launchedWithConsole: boolean;
+  sunshineInstalled: boolean;
+  sunshineRegistered: boolean;
+}
+
+export interface ConsoleReport {
+  closed: string[];
+  freedMb: number;
+  wslStopped: boolean;
+}
+
+export const api = {
+  cachedLibrary: () => invoke<Game[]>("cached_library"),
+  scanLibrary: (online: boolean) => invoke<Game[]>("scan_library", { online }),
+  getMeta: (ids: number[]) => invoke<Meta[]>("get_meta", { ids }),
+  launch: (id: string) => invoke<void>("launch_game", { id }),
+  install: (id: string) => invoke<void>("install_game", { id }),
+  status: () => invoke<Status>("status"),
+  enterConsole: () => invoke<ConsoleReport>("enter_console"),
+  exitConsole: (quit: boolean) => invoke<void>("exit_console", { quit }),
+  toggleFullscreen: () => invoke<void>("toggle_fullscreen"),
+  ready: () => invoke<void>("app_ready"),
+  quit: () => invoke<void>("quit_app"),
+  getSettings: () => invoke<Settings>("get_settings"),
+  saveSettings: (value: Settings) => invoke<void>("save_settings", { value }),
+  registerSunshine: () => invoke<void>("register_sunshine"),
+};
+
+export const on = <T>(event: string, fn: (payload: T) => void) =>
+  inTauri ? listen<T>(event, (e) => fn(e.payload)) : Promise.resolve(() => {});

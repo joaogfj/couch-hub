@@ -1,0 +1,193 @@
+//! Biblioteca da Steam: jogos instalados (appmanifest), histórico local
+//! (localconfig.vdf) e, com chave da Web API, todos os jogos da conta.
+
+use crate::models::Game;
+use crate::vdf::{self, Vdf};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use winreg::enums::HKEY_CURRENT_USER;
+use winreg::RegKey;
+
+const STEAMID64_BASE: u64 = 76561197960265728;
+
+/// Apps que não são jogos e aparecem como instalados.
+const NOT_GAMES: &[u32] = &[228980, 431960, 1070560, 1391110, 1493710, 1628350, 2180100, 250820];
+
+pub fn root() -> Option<PathBuf> {
+    let from_reg = RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Software\Valve\Steam")
+        .and_then(|k| k.get_value::<String, _>("SteamPath"))
+        .ok()
+        .map(|p| PathBuf::from(p.replace('/', "\\")));
+    from_reg
+        .filter(|p| p.exists())
+        .or_else(|| {
+            let p = PathBuf::from(r"C:\Program Files (x86)\Steam");
+            p.exists().then_some(p)
+        })
+}
+
+fn read_vdf(path: &Path) -> Option<Vdf> {
+    let bytes = std::fs::read(path).ok()?;
+    Some(vdf::parse(&String::from_utf8_lossy(&bytes)))
+}
+
+fn libraries(root: &Path) -> Vec<PathBuf> {
+    let mut libs = vec![root.to_path_buf()];
+    if let Some(v) = read_vdf(&root.join(r"steamapps\libraryfolders.vdf")) {
+        if let Some(folders) = v.get("libraryfolders") {
+            for (_, lib) in folders.entries() {
+                if let Some(p) = lib.str("path") {
+                    let p = PathBuf::from(p.replace("\\\\", "\\"));
+                    if !libs.iter().any(|l| l.eq(&p)) {
+                        libs.push(p);
+                    }
+                }
+            }
+        }
+    }
+    libs
+}
+
+/// SteamID64 do usuário logado mais recente.
+pub fn current_steam_id(root: &Path) -> Option<u64> {
+    let v = read_vdf(&root.join(r"config\loginusers.vdf"))?;
+    let users = v.get("users")?.entries();
+    users
+        .iter()
+        .find(|(_, u)| u.str("MostRecent") == Some("1"))
+        .or_else(|| users.first())
+        .and_then(|(id, _)| id.parse().ok())
+}
+
+struct LocalStats {
+    last_played: Option<i64>,
+    playtime_min: Option<u64>,
+}
+
+fn local_stats(root: &Path, steam_id: u64) -> HashMap<u32, LocalStats> {
+    let account = steam_id.saturating_sub(STEAMID64_BASE);
+    let path = root.join(format!(r"userdata\{account}\config\localconfig.vdf"));
+    let mut out = HashMap::new();
+    let Some(v) = read_vdf(&path) else { return out };
+    let Some(apps) = v.path(&["UserLocalConfigStore", "Software", "Valve", "Steam", "apps"]) else {
+        return out;
+    };
+    for (id, app) in apps.entries() {
+        if let Ok(id) = id.parse::<u32>() {
+            out.insert(
+                id,
+                LocalStats {
+                    last_played: app.num("LastPlayed").filter(|t: &i64| *t > 0),
+                    playtime_min: app.num("Playtime"),
+                },
+            );
+        }
+    }
+    out
+}
+
+fn base_game(app_id: u32, title: &str) -> Game {
+    let mut g = Game::new("steam", &app_id.to_string(), title);
+    g.steam_app_id = Some(app_id);
+    g.launch = format!("steam://rungameid/{app_id}");
+    g.install_uri = Some(format!("steam://install/{app_id}"));
+    g
+}
+
+/// Jogos instalados ou baixando, lidos direto do disco (rápido, sem rede).
+pub fn scan_local() -> (Vec<Game>, Option<u64>) {
+    let Some(root) = root() else { return (vec![], None) };
+    let steam_id = current_steam_id(&root);
+    let stats = steam_id.map(|id| local_stats(&root, id)).unwrap_or_default();
+    let mut games = Vec::new();
+
+    for lib in libraries(&root) {
+        let apps = lib.join("steamapps");
+        let Ok(dir) = std::fs::read_dir(&apps) else { continue };
+        for entry in dir.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !(name.starts_with("appmanifest_") && name.ends_with(".acf")) {
+                continue;
+            }
+            let Some(v) = read_vdf(&entry.path()) else { continue };
+            let Some(app) = v.get("AppState") else { continue };
+            let Some(app_id) = app.num::<u32>("appid") else { continue };
+            if NOT_GAMES.contains(&app_id) {
+                continue;
+            }
+            let title = app.str("name").unwrap_or("?");
+            if title.starts_with("Steamworks") || title.starts_with("Proton") || title.starts_with("Steam Linux Runtime") {
+                continue;
+            }
+            let mut g = base_game(app_id, title);
+            let flags: u32 = app.num("StateFlags").unwrap_or(0);
+            // 4 = totalmente instalado; outros bits = atualizando/baixando.
+            g.installed = flags & 4 != 0;
+            g.install_dir = app.str("installdir").map(|d| apps.join("common").join(d).to_string_lossy().into());
+            g.size_bytes = app.num("SizeOnDisk").filter(|s: &u64| *s > 0);
+            let to_dl: u64 = app.num("BytesToDownload").unwrap_or(0);
+            let done: u64 = app.num("BytesDownloaded").unwrap_or(0);
+            if to_dl > 0 && done < to_dl {
+                g.download_progress = Some(done as f32 / to_dl as f32);
+            }
+            if let Some(s) = stats.get(&app_id) {
+                g.last_played = s.last_played;
+                g.playtime_min = s.playtime_min;
+            }
+            if g.last_played.is_none() {
+                g.last_played = app.num("LastPlayed").filter(|t: &i64| *t > 0);
+            }
+            games.push(g);
+        }
+    }
+    (games, steam_id)
+}
+
+#[derive(serde::Deserialize)]
+struct OwnedResp {
+    response: OwnedInner,
+}
+#[derive(serde::Deserialize)]
+struct OwnedInner {
+    #[serde(default)]
+    games: Vec<OwnedGame>,
+}
+#[derive(serde::Deserialize)]
+struct OwnedGame {
+    appid: u32,
+    #[serde(default)]
+    name: String,
+    #[serde(default)]
+    playtime_forever: u64,
+    #[serde(default)]
+    rtime_last_played: i64,
+}
+
+/// Todos os jogos da conta (precisa de chave da Steam Web API).
+pub async fn owned_games(client: &reqwest::Client, key: &str, steam_id: u64) -> anyhow::Result<Vec<Game>> {
+    let url = format!(
+        "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key={key}&steamid={steam_id}&include_appinfo=1&include_played_free_games=1"
+    );
+    let resp: OwnedResp = client.get(url).send().await?.error_for_status()?.json().await?;
+    Ok(resp
+        .response
+        .games
+        .into_iter()
+        .filter(|o| !NOT_GAMES.contains(&o.appid))
+        .map(|o| {
+            let mut g = base_game(o.appid, &o.name);
+            g.playtime_min = (o.playtime_forever > 0).then_some(o.playtime_forever);
+            g.last_played = (o.rtime_last_played > 0).then_some(o.rtime_last_played);
+            g
+        })
+        .collect())
+}
+
+/// Appid do jogo da Steam rodando agora (0 = nenhum).
+pub fn running_app_id() -> u32 {
+    RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Software\Valve\Steam")
+        .and_then(|k| k.get_value::<u32, _>("RunningAppID"))
+        .unwrap_or(0)
+}

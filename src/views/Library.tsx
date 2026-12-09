@@ -1,0 +1,74 @@
+import { createMemo, createSignal, For, onCleanup, onMount } from "solid-js";
+import { games, push, setFeatured } from "../store";
+import { GameCard } from "../ui";
+import { focusFirst, onAction } from "../input";
+
+const FILTERS = [
+  { id: "all", label: "Todos" },
+  { id: "installed", label: "Instalados" },
+  { id: "missing", label: "Não instalados" },
+  { id: "steam", label: "Steam" },
+  { id: "epic", label: "Epic" },
+  { id: "gog", label: "GOG" },
+] as const;
+type FilterId = (typeof FILTERS)[number]["id"];
+
+const SORTS = [
+  { id: "az", label: "A–Z" },
+  { id: "recent", label: "Jogados recentemente" },
+  { id: "playtime", label: "Mais jogados" },
+] as const;
+
+// Mantidos entre visitas à tela.
+const [filter, setFilter] = createSignal<FilterId>("all");
+const [sort, setSort] = createSignal(0);
+
+export default function Library() {
+  const list = createMemo(() => {
+    const f = filter();
+    let l = games.filter((g) =>
+      f === "all" ? true
+      : f === "installed" ? g.installed
+      : f === "missing" ? !g.installed
+      : g.source === f,
+    );
+    const s = SORTS[sort()].id;
+    if (s === "recent") l = l.slice().sort((a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0));
+    if (s === "playtime") l = l.slice().sort((a, b) => (b.playtimeMin ?? 0) - (a.playtimeMin ?? 0));
+    return l;
+  });
+
+  onMount(() => requestAnimationFrame(() => focusFirst(".grid [data-nav]")));
+  // Y troca a ordenação
+  onCleanup(
+    onAction((a) => {
+      if (a === "y") {
+        setSort((s) => (s + 1) % SORTS.length);
+        return true;
+      }
+    }),
+  );
+
+  return (
+    <div class="library" data-scroll-y>
+      <div class="filters" data-row data-nav-group="filters">
+        <For each={FILTERS}>
+          {(f) => (
+            <button class="chip" classList={{ active: filter() === f.id }} data-nav onClick={() => setFilter(f.id)}>
+              {f.label}
+            </button>
+          )}
+        </For>
+        <span class="sort-label">Ordem: {SORTS[sort()].label}</span>
+        <span class="lib-count">{list().length} jogos</span>
+      </div>
+      <div class="grid">
+        <For each={list()}>
+          {(g) => (
+            <GameCard game={g} onFocus={() => setFeatured(g.id)} onSelect={() => push({ name: "details", id: g.id })} />
+          )}
+        </For>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,134 @@
+import { createSignal, For, onMount, Show } from "solid-js";
+import { api } from "../api";
+import { gameById, meta, runningId, setFeatured, toast } from "../store";
+import { GameLogo, Glyph, TrailerPlayer } from "../ui";
+import { lastPlayed, playtime, size, SOURCE_LABEL, year } from "../format";
+import { focusFirst } from "../input";
+
+export default function Details(props: { id: string }) {
+  const g = () => gameById(props.id);
+  const m = () => {
+    const id = g()?.steamAppId;
+    return id ? meta[id] : undefined;
+  };
+  const [trailer, setTrailer] = createSignal(false);
+  const [shot, setShot] = createSignal<string | null>(null);
+  const [busy, setBusy] = createSignal(false);
+
+  onMount(() => {
+    setFeatured(props.id);
+    requestAnimationFrame(() => focusFirst(".actions [data-nav]"));
+  });
+
+  const play = async () => {
+    const game = g();
+    if (!game || busy()) return;
+    setBusy(true);
+    try {
+      if (game.installed) {
+        await api.launch(game.id);
+        toast(`Abrindo ${game.title}…`);
+      } else {
+        await api.install(game.id);
+        toast(
+          game.source === "steam"
+            ? "Confirme a instalação na janela da Steam. A Couch Hub volta sozinha quando o download começar."
+            : `Confirme a instalação na ${SOURCE_LABEL[game.source]}.`,
+          7000,
+        );
+      }
+    } catch (e) {
+      toast(String(e));
+    } finally {
+      setTimeout(() => setBusy(false), 3000);
+    }
+  };
+
+  const primaryLabel = () => {
+    const game = g()!;
+    if (runningId() === game.id) return "Rodando";
+    if (game.downloadProgress !== undefined) return `Baixando ${Math.round(game.downloadProgress * 100)}%`;
+    return game.installed ? "Jogar" : "Instalar";
+  };
+
+  return (
+    <Show when={g()}>
+      {(game) => (
+        <div class="details" data-scroll-y>
+          <div class="details-head" data-row>
+            <GameLogo game={game()} class="big" />
+            <div class="hero-meta">
+              <span class={`pill ${game().installed ? "ok" : ""}`}>{game().installed ? "Instalado" : "Não instalado"}</span>
+              <span>{SOURCE_LABEL[game().source]}</span>
+              <Show when={year(m()?.release)}>{(y) => <span>{y()}</span>}</Show>
+              <Show when={m()?.developers.length}>
+                <span>{m()!.developers.join(", ")}</span>
+              </Show>
+            </div>
+            <div class="actions" data-nav-group="actions">
+              <button class="btn primary" data-nav onClick={play}>
+                <Glyph b="A" /> {primaryLabel()}
+              </button>
+              <Show when={m()?.trailer}>
+                <button class="btn" data-nav onClick={() => setTrailer(true)}>
+                  ▶ Trailer
+                </button>
+              </Show>
+            </div>
+            <div class="stats">
+              <Show when={playtime(game().playtimeMin)}>{(t) => <div><b>{t()}</b></div>}</Show>
+              <Show when={lastPlayed(game().lastPlayed)}>{(t) => <div>{t()}</div>}</Show>
+              <Show when={size(game().sizeBytes)}>{(t) => <div>{t()} no disco</div>}</Show>
+            </div>
+            <Show when={m()?.description}>
+              <p class="details-desc">{m()!.description}</p>
+            </Show>
+          </div>
+
+          <Show when={m()?.screenshots.length}>
+            <section class="row" data-row>
+              <h2>Imagens</h2>
+              <div class="row-track shots" data-scroll-x data-nav-group="shots">
+                <For each={m()!.screenshots}>
+                  {(s) => (
+                    <button class="shot" data-nav onClick={() => setShot(s)}>
+                      <img src={s.replace(".jpg", ".600x338.jpg")} onError={(e) => (e.currentTarget.src = s)} loading="lazy" alt="" />
+                    </button>
+                  )}
+                </For>
+              </div>
+            </section>
+          </Show>
+
+          <Show when={trailer() && m()?.trailer}>
+            <TrailerPlayer
+              src={m()!.trailer!}
+              poster={m()!.trailerPoster}
+              onClose={() => {
+                setTrailer(false);
+                requestAnimationFrame(() => focusFirst(".actions [data-nav]"));
+              }}
+            />
+          </Show>
+          <Show when={shot()}>
+            <div class="lightbox" data-nav-scope>
+              <img src={shot()!} alt="" />
+              <button
+                class="trailer-close"
+                data-nav
+                ref={(b) => queueMicrotask(() => b.focus())}
+                onClick={() => {
+                  setShot(null);
+                  requestAnimationFrame(() => focusFirst(".shots [data-nav]"));
+                }}
+              >
+                <Glyph b="B" /> Fechar
+              </button>
+            </div>
+          </Show>
+        </div>
+      )}
+    </Show>
+  );
+}
+
