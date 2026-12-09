@@ -2,9 +2,9 @@ import { createResource, createSignal, For, onMount, Show } from "solid-js";
 import { Portal } from "solid-js/web";
 import { api } from "../api";
 import { gameById, meta, runningId, setFeatured, toast } from "../store";
-import { GameLogo, Glyph, TrailerPlayer } from "../ui";
+import { Carousel, GameLogo, Glyph, TrailerPlayer } from "../ui";
 import { gameStatus, lastPlayed, playtime, size, SOURCE_LABEL, year } from "../format";
-import { focusFirst } from "../input";
+import { focusEl, focusFirst } from "../input";
 
 export default function Details(props: { id: string }) {
   const g = () => gameById(props.id);
@@ -13,7 +13,7 @@ export default function Details(props: { id: string }) {
     return id ? meta[id] : undefined;
   };
   const [trailer, setTrailer] = createSignal(false);
-  const [shot, setShot] = createSignal<string | null>(null);
+  const [shot, setShot] = createSignal<number | null>(null);
   const [busy, setBusy] = createSignal(false);
   // Conquistas pelo perfil público da Steam (só jogos da própria Steam).
   const [achievements] = createResource(
@@ -76,7 +76,7 @@ export default function Details(props: { id: string }) {
             <GameLogo game={game()} class="big" />
             <div class="hero-meta">
               <span class={`pill ${gameStatus(game()).kind}`}>{gameStatus(game()).label}</span>
-              <span>{SOURCE_LABEL[game().source]}</span>
+              <span>{SOURCE_LABEL[game().source]}{game().shared ? " · Família" : ""}</span>
               <Show when={year(m()?.release)}>{(y) => <span>{y()}</span>}</Show>
               <Show when={m()?.developers.length}>
                 <span>{m()!.developers.join(", ")}</span>
@@ -96,6 +96,11 @@ export default function Details(props: { id: string }) {
               <Show when={playtime(game().playtimeMin)}>{(t) => <div><b>{t()}</b></div>}</Show>
               <Show when={lastPlayed(game().lastPlayed)}>{(t) => <div>{t()}</div>}</Show>
               <Show when={size(game().sizeBytes)}>{(t) => <div>{t()} no disco</div>}</Show>
+              <Show when={achievements()?.length}>
+                <div>
+                  🏆 <b>{unlocked()}</b> de {achievements()!.length} conquistas
+                </div>
+              </Show>
             </div>
             <Show when={m()?.description}>
               <p class="details-desc">{m()!.description}</p>
@@ -107,8 +112,8 @@ export default function Details(props: { id: string }) {
               <h2>Imagens</h2>
               <div class="row-track shots" data-scroll-x data-nav-group="shots">
                 <For each={m()!.screenshots}>
-                  {(s) => (
-                    <button class="shot" data-nav onClick={() => setShot(s)}>
+                  {(s, idx) => (
+                    <button class="shot" data-nav onClick={() => setShot(idx())}>
                       <img src={s.replace(".jpg", ".600x338.jpg")} onError={(e) => (e.currentTarget.src = s)} loading="lazy" alt="" />
                     </button>
                   )}
@@ -125,7 +130,7 @@ export default function Details(props: { id: string }) {
               <div class="ach-bar">
                 <div style={{ width: `${(unlocked() / achievements()!.length) * 100}%` }} />
               </div>
-              <div class="row-track achs" data-scroll-x data-nav-group="achs">
+              <div class="achs">
                 <For each={achievements()}>
                   {(a) => (
                     <button class="ach" classList={{ locked: !a.unlocked }} data-nav>
@@ -151,23 +156,19 @@ export default function Details(props: { id: string }) {
               }}
             />
           </Show>
-          <Show when={shot()}>
-            <Portal>
-            <div class="lightbox" data-nav-scope>
-              <img src={shot()!} alt="" />
-              <button
-                class="trailer-close"
-                data-nav
-                ref={(b) => queueMicrotask(() => b.focus())}
-                onClick={() => {
-                  setShot(null);
-                  requestAnimationFrame(() => focusFirst(".shots [data-nav]"));
-                }}
-              >
-                <Glyph b="B" /> Fechar
-              </button>
-            </div>
-            </Portal>
+          <Show when={shot() !== null}>
+            <Carousel
+              images={m()?.screenshots ?? []}
+              start={shot()!}
+              onClose={(i) => {
+                setShot(null);
+                // Volta o foco para a imagem em que parou.
+                requestAnimationFrame(() => {
+                  const el = document.querySelectorAll<HTMLElement>(".shots [data-nav]")[i];
+                  if (el) focusEl(el);
+                });
+              }}
+            />
           </Show>
         </div>
       )}

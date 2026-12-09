@@ -285,6 +285,44 @@ pub struct Achievement {
     pub unlocked_at: Option<i64>,
 }
 
+/// apiname -> (nome, descrição) em português, do esquema que a Steam guarda
+/// em appcache\stats para jogos já abertos neste PC.
+fn local_translations(app_id: u32) -> HashMap<String, (String, String)> {
+    let mut out = HashMap::new();
+    let Some(root) = root() else { return out };
+    let Ok(data) = std::fs::read(root.join(format!(r"appcache\stats\UserGameStatsSchema_{app_id}.bin"))) else {
+        return out;
+    };
+    let Some(v) = vdf::parse_binary(&data) else { return out };
+    let lang = |node: Option<&Vdf>| -> String {
+        match node {
+            Some(Vdf::Str(s)) => s.clone(),
+            Some(obj) => ["brazilian", "portuguese"]
+                .iter()
+                .find_map(|l| obj.str(l))
+                .unwrap_or("")
+                .to_string(),
+            None => String::new(),
+        }
+    };
+    for (_, game) in v.entries() {
+        let Some(stats) = game.get("stats") else { continue };
+        for (_, stat) in stats.entries() {
+            let Some(bits) = stat.get("bits") else { continue };
+            for (_, bit) in bits.entries() {
+                let Some(api) = bit.str("name") else { continue };
+                let display = bit.get("display");
+                let name = lang(display.and_then(|d| d.get("name")));
+                let desc = lang(display.and_then(|d| d.get("desc")));
+                if !name.is_empty() || !desc.is_empty() {
+                    out.insert(api.to_lowercase(), (name, desc));
+                }
+            }
+        }
+    }
+    out
+}
+
 fn xml_tag(block: &str, tag: &str) -> Option<String> {
     let start = block.find(&format!("<{tag}>"))? + tag.len() + 2;
     let end = start + block[start..].find(&format!("</{tag}>"))?;
@@ -298,6 +336,7 @@ pub async fn achievements(client: &reqwest::Client, steam_id: u64, app_id: u32) 
     let url = format!("https://steamcommunity.com/profiles/{steam_id}/stats/{app_id}/achievements/?xml=1&l=brazilian");
     let body = client.get(url).send().await?.error_for_status()?.text().await?;
     anyhow::ensure!(body.contains("<playerstats>"), "perfil privado ou jogo sem conquistas");
+    let pt = local_translations(app_id);
     let mut out = Vec::new();
     for chunk in body.split("<achievement").skip(1) {
         let unlocked = chunk.starts_with(" closed=\"1\"");
@@ -306,13 +345,93 @@ pub async fn achievements(client: &reqwest::Client, steam_id: u64, app_id: u32) 
             continue;
         }
         let icon = if unlocked { xml_tag(chunk, "iconClosed") } else { xml_tag(chunk, "iconOpen") };
+        let mut description = xml_tag(chunk, "description").unwrap_or_default();
+        let mut name = name;
+        // Texto em português do cache local da Steam; secretas continuam sem descrição.
+        if let Some((n, d)) = xml_tag(chunk, "apiname").and_then(|api| pt.get(&api.to_lowercase())) {
+            if !n.is_empty() {
+                name = n.clone();
+            }
+            if !d.is_empty() && (!description.is_empty() || unlocked) {
+                description = d.clone();
+            }
+        }
         out.push(Achievement {
             name,
-            description: xml_tag(chunk, "description").unwrap_or_default(),
+            description,
             icon: icon.unwrap_or_default(),
             unlocked,
             unlocked_at: xml_tag(chunk, "unlockTimestamp").and_then(|t| t.parse().ok()),
         });
     }
     Ok(out)
+}
+
+
+// ---------- Família Steam ----------
+
+/// Jogos da biblioteca compartilhada da Família Steam (de outros membros),
+/// com o nome. Usa o token da Web API que a loja entrega para quem está logado.
+pub async fn family_apps(client: &reqwest::Client, cookie: &str, steam_id: u64) -> anyhow::Result<Vec<(u32, String)>> {
+    use serde_json::Value;
+    // O cookie steamLoginSecure é "<steamid>||<token de acesso>" (codificado em URL).
+    let token = cookie
+        .split(';')
+        .map(str::trim)
+        .find_map(|c| c.strip_prefix("steamLoginSecure="))
+        .map(|v| v.replace("%7C", "|").replace("%7c", "|"))
+        .and_then(|v| v.split_once("||").map(|(_, t)| t.to_string()))
+        .filter(|t| !t.is_empty())
+        .ok_or_else(|| anyhow::anyhow!("sem token de acesso no login da Steam"))?;
+
+    let group: Value = client
+        .get("https://api.steampowered.com/IFamilyGroupsService/GetFamilyGroupForUser/v1/")
+        .query(&[("access_token", token.as_str()), ("steamid", &steam_id.to_string())])
+        .send()
+        .await?
+        .json()
+        .await?;
+    let Some(group_id) = group
+        .pointer("/response/family_groupid")
+        .and_then(|v| v.as_str().map(String::from).or_else(|| v.as_u64().map(|n| n.to_string())))
+        .filter(|g| g != "0")
+    else {
+        return Ok(vec![]); // não está em nenhuma família
+    };
+
+    let shared: Value = client
+        .get("https://api.steampowered.com/IFamilyGroupsService/GetSharedLibraryApps/v1/")
+        .query(&[
+            ("access_token", token.as_str()),
+            ("family_groupid", group_id.as_str()),
+            ("steamid", &steam_id.to_string()),
+            ("include_own", "false"),
+            ("include_excluded", "false"),
+            ("include_non_games", "false"),
+        ])
+        .send()
+        .await?
+        .json()
+        .await?;
+    let me = steam_id.to_string();
+    Ok(shared
+        .pointer("/response/apps")
+        .and_then(Value::as_array)
+        .map(|apps| {
+            apps.iter()
+                .filter(|a| a.get("exclude_reason").and_then(Value::as_u64).unwrap_or(0) == 0)
+                // Só o que é de outro membro (os seus já vêm da sua conta).
+                .filter(|a| {
+                    !a.get("owner_steamids")
+                        .and_then(Value::as_array)
+                        .is_some_and(|o| o.iter().any(|x| x.as_str() == Some(&me)))
+                })
+                .filter_map(|a| {
+                    let id = a.get("appid")?.as_u64()? as u32;
+                    let name = a.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+                    Some((id, name))
+                })
+                .collect()
+        })
+        .unwrap_or_default())
 }

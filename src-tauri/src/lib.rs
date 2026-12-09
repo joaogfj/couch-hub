@@ -65,6 +65,7 @@ fn merge(local_steam: Vec<Game>, owned_steam: Vec<Game>, others: Vec<Game>) -> V
         if let Some(o) = by_id.get(&g.id) {
             g.playtime_min = g.playtime_min.or(o.playtime_min);
             g.last_played = g.last_played.max(o.last_played);
+            g.shared = o.shared;
         }
         by_id.insert(g.id.clone(), g);
     }
@@ -120,6 +121,24 @@ async fn scan_library(app: AppHandle, state: State<'_, AppState>, online: bool) 
                     .map(|(id, m)| (*id, m.name.clone()))
                     .collect();
                 owned = steam::games_from_ids(&ids, &names);
+
+                // Família Steam: jogos dos outros membros que você pode jogar.
+                if let Some(id) = steam_id {
+                    match steam::family_apps(&state.client, &cookie, id).await {
+                        Ok(family) => {
+                            let fam_ids: Vec<u32> = family.iter().map(|(a, _)| *a).filter(|a| !ids.contains(a)).collect();
+                            let mut fam_names: HashMap<u32, String> = family.into_iter().collect();
+                            for (a, n) in &names {
+                                fam_names.entry(*a).or_insert_with(|| n.clone());
+                            }
+                            owned.extend(steam::games_from_ids(&fam_ids, &fam_names).into_iter().map(|mut g| {
+                                g.shared = true;
+                                g
+                            }));
+                        }
+                        Err(e) => eprintln!("Família Steam falhou: {e}"),
+                    }
+                }
             }
             Err(e) => {
                 eprintln!("Biblioteca da Steam falhou: {e}");

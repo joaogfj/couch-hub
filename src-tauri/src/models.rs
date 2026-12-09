@@ -26,6 +26,9 @@ pub struct Game {
     /// Capa e fundo da própria loja, para quando não há app da Steam correspondente.
     pub cover: Option<String>,
     pub hero: Option<String>,
+    /// Emprestado pela Família Steam (não é da sua conta).
+    #[serde(default)]
+    pub shared: bool,
 }
 
 impl Game {
@@ -47,6 +50,7 @@ impl Game {
             install_uri: None,
             cover: None,
             hero: None,
+            shared: false,
         }
     }
 }

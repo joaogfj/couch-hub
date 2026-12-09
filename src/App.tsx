@@ -91,7 +91,7 @@ export default function App() {
       <Backdrop />
       <header class="topbar">
         <nav class="tabs">
-          <For each={TABS}>
+          <For each={TABS.filter((t) => t !== "settings")}>
             {(t) => (
               <button
                 class="tab"
@@ -109,6 +109,18 @@ export default function App() {
             <span class="status-chip">Modo console</span>
           </Show>
           <Clock />
+          <button
+            class="gear"
+            classList={{ active: stack()[0].name === "settings" }}
+            aria-label="Ajustes"
+            title="Ajustes"
+            onClick={() => switchTab("settings")}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" />
+              <path d="M19.4 13.5c.1-.5.1-1 .1-1.5s0-1-.1-1.5l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6c-.1.5-.1 1-.1 1.5s0 1 .1 1.5l-2 1.6 2 3.4 2.4-1c.8.7 1.6 1.1 2.6 1.5l.4 2.5h4l.4-2.5c1-.4 1.8-.8 2.6-1.5l2.4 1 2-3.4-2-1.6Z" />
+            </svg>
+          </button>
           <Show when={profile()?.name}>
             <div class="me">
               <Show when={profile()?.avatar} fallback={<div class="avatar empty" />}>
@@ -153,6 +165,9 @@ export default function App() {
             </Show>
             <button class="menu-item" data-nav onClick={() => { closeMenu(); refresh(true).then(() => toast("Biblioteca atualizada")); }}>
               Atualizar biblioteca
+            </button>
+            <button class="menu-item" data-nav onClick={() => { closeMenu(); switchTab("settings"); }}>
+              Ajustes
             </button>
             <button class="menu-item" data-nav onClick={() => { closeMenu(); api.toggleFullscreen(); }}>
               Tela cheia / janela

@@ -41,6 +41,47 @@ impl Vdf {
     }
 }
 
+/// KeyValues binário (appcache\stats\*.bin). Números viram texto.
+pub fn parse_binary(data: &[u8]) -> Option<Vdf> {
+    let mut pos = 0;
+    Some(Vdf::Obj(parse_bin_obj(data, &mut pos)?))
+}
+
+fn read_cstr(data: &[u8], pos: &mut usize) -> Option<String> {
+    let end = *pos + data.get(*pos..)?.iter().position(|b| *b == 0)?;
+    let s = String::from_utf8_lossy(&data[*pos..end]).into_owned();
+    *pos = end + 1;
+    Some(s)
+}
+
+fn read_n<const N: usize>(data: &[u8], pos: &mut usize) -> Option<[u8; N]> {
+    let b: [u8; N] = data.get(*pos..*pos + N)?.try_into().ok()?;
+    *pos += N;
+    Some(b)
+}
+
+fn parse_bin_obj(data: &[u8], pos: &mut usize) -> Option<Vec<(String, Vdf)>> {
+    let mut items = Vec::new();
+    loop {
+        let kind = *data.get(*pos)?;
+        *pos += 1;
+        if kind == 0x08 || kind == 0x0B {
+            return Some(items);
+        }
+        let key = read_cstr(data, pos)?;
+        let value = match kind {
+            0x00 => Vdf::Obj(parse_bin_obj(data, pos)?),
+            0x01 => Vdf::Str(read_cstr(data, pos)?),
+            0x02 | 0x04 | 0x06 => Vdf::Str(i32::from_le_bytes(read_n::<4>(data, pos)?).to_string()),
+            0x03 => Vdf::Str(f32::from_le_bytes(read_n::<4>(data, pos)?).to_string()),
+            0x07 => Vdf::Str(u64::from_le_bytes(read_n::<8>(data, pos)?).to_string()),
+            0x0A => Vdf::Str(i64::from_le_bytes(read_n::<8>(data, pos)?).to_string()),
+            _ => return None,
+        };
+        items.push((key, value));
+    }
+}
+
 pub fn parse(text: &str) -> Vdf {
     let mut chars = text.chars().peekable();
     Vdf::Obj(parse_obj(&mut chars))

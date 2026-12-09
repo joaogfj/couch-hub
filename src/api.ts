@@ -29,6 +29,8 @@ export interface Game {
   /** Arte da própria loja (Epic), quando não há app da Steam correspondente. */
   cover?: string | null;
   hero?: string | null;
+  /** Emprestado pela Família Steam. */
+  shared?: boolean;
 }
 
 export interface Profile {

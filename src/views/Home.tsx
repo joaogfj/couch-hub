@@ -1,7 +1,8 @@
 import { createEffect, createMemo, For, Show } from "solid-js";
 import type { Game } from "../api";
 import { downloading, featured, games, gameById, installed, loading, meta, notInstalled, push, recent, setFeatured } from "../store";
-import { GameCard, GameLogo, Row } from "../ui";
+import { GameCard, GameLogo, MoreCard, Row } from "../ui";
+import { openLibrary } from "./Library";
 import { gameStatus, lastPlayed, playtime, SOURCE_LABEL } from "../format";
 import { focusFirst } from "../input";
 
@@ -58,7 +59,7 @@ export default function Home() {
               <GameLogo game={g} />
               <div class="hero-meta">
                 <span class={`pill ${gameStatus(g).kind}`}>{gameStatus(g).label}</span>
-                <span>{SOURCE_LABEL[g.source]}</span>
+                <span>{SOURCE_LABEL[g.source]}{g.shared ? " · Família" : ""}</span>
                 <Show when={playtime(g.playtimeMin)}>{(t) => <span>{t()}</span>}</Show>
                 <Show when={lastPlayed(g.lastPlayed)}>{(t) => <span>{t()}</span>}</Show>
               </div>
@@ -85,11 +86,13 @@ export default function Home() {
           <Show when={installedSorted().length}>
             <Row id="installed" title="Instalados" count={installedSorted().length}>
               <For each={installedSorted()}>{card("installed")}</For>
+              <MoreCard total={installedSorted().length} onSelect={() => openLibrary("installed", "recent")} />
             </Row>
           </Show>
           <Show when={library().length}>
             <Row id="library" title="Na sua biblioteca" count={notInstalled().length}>
               <For each={library()}>{card("library")}</For>
+              <MoreCard total={notInstalled().length} onSelect={() => openLibrary("missing", "playtime")} />
             </Row>
           </Show>
           <Show when={!recent().length && !installed().length && !notInstalled().length}>

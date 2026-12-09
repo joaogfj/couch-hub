@@ -189,3 +189,30 @@ function startPolling() {
 window.addEventListener("gamepadconnected", startPolling);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) startPolling(); });
 startPolling();
+
+// ---------- Mouse ----------
+
+// As telas usam overflow: hidden (o controle rola por código); a roda do mouse
+// rola o que estiver embaixo do cursor. Shift ou roda lateral = fileira para o lado.
+window.addEventListener(
+  "wheel",
+  (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest(".carousel, .menu-backdrop")) return;
+    document.body.classList.remove("pad-mode");
+    const sideways = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    const row = t.closest<HTMLElement>("[data-scroll-x]");
+    if (sideways && row) {
+      row.scrollBy({ left: e.deltaX || e.deltaY });
+      e.preventDefault();
+      return;
+    }
+    const page =
+      t.closest<HTMLElement>("[data-scroll-y]") ?? document.querySelector<HTMLElement>(".stage [data-scroll-y]");
+    if (page) {
+      page.scrollBy({ top: e.deltaY });
+      e.preventDefault();
+    }
+  },
+  { passive: false },
+);

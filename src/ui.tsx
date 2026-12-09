@@ -1,5 +1,6 @@
 import { createEffect, createSignal, For, onCleanup, Show, type JSX } from "solid-js";
 import { Portal } from "solid-js/web";
+import { onAction } from "./input";
 import type { Game, Meta } from "./api";
 import { meta, featured, gameById, toasts } from "./store";
 import { gameStatus, SOURCE_LABEL } from "./format";
@@ -56,6 +57,9 @@ export function GameCard(props: {
         <div class="card-badges">
           <Show when={props.game.source !== "steam"}>
             <span class={`badge src-${props.game.source}`}>{SOURCE_LABEL[props.game.source]}</span>
+          </Show>
+          <Show when={props.game.shared}>
+            <span class="badge fam" title="Da Família Steam">Família</span>
           </Show>
           <Show when={!props.game.installed && !props.game.busy}>
             <span class="badge dl" title="Não instalado">↓</span>
@@ -198,10 +202,10 @@ export function TrailerPlayer(props: { src: string; poster?: string; onClose: ()
 /** Botões no padrão do DualSense (PS5). As chaves seguem a posição Xbox/Gamepad API. */
 // Símbolos do DualSense desenhados em SVG: centralizados em qualquer fonte.
 const SHAPE: Record<string, () => JSX.Element> = {
-  A: () => <path d="M6 6l8 8M14 6l-8 8" />,
-  B: () => <circle cx="10" cy="10" r="5" />,
-  X: () => <rect x="5.5" y="5.5" width="9" height="9" rx="0.8" />,
-  Y: () => <path d="M10 4.8l5.6 9.7H4.4z" />,
+  A: () => <path d="M4.5 4.5l11 11M15.5 4.5l-11 11" />,
+  B: () => <circle cx="10" cy="10" r="6.3" />,
+  X: () => <rect x="4.2" y="4.2" width="11.6" height="11.6" rx="1" />,
+  Y: () => <path d="M10 3.2l7.2 12.4H2.8z" />,
 };
 const CLASS: Record<string, string> = { A: "cross", B: "circle", X: "square", Y: "triangle" };
 const LABEL: Record<string, string> = { LB: "L1", RB: "R1", "☰": "OPTIONS", "⧉": "CREATE" };
@@ -247,6 +251,77 @@ export function Toasts() {
     <div class="toasts">
       <For each={toasts()}>{(t) => <div class="toast">{t.text}</div>}</For>
     </div>
+  );
+}
+
+/** Imagens em carrossel: a do centro grande, as vizinhas menores dos lados. */
+export function Carousel(props: { images: string[]; start: number; onClose: (index: number) => void }) {
+  const n = props.images.length;
+  const [i, setI] = createSignal(props.start);
+  const go = (d: number) => setI((x) => (x + d + n) % n);
+  // Distância circular até a imagem atual (-1 esquerda, 0 centro, 1 direita).
+  const offset = (k: number) => {
+    let d = k - i();
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    return d;
+  };
+  onCleanup(
+    onAction((a) => {
+      if (a === "left" || a === "lb") go(-1);
+      else if (a === "right" || a === "rb") go(1);
+      else if (a === "back") props.onClose(i());
+      return true; // nada vaza para a tela de trás
+    }),
+  );
+  let lastWheel = 0;
+  return (
+    <Portal>
+      <div
+        class="carousel"
+        data-nav-scope
+        onWheel={(e) => {
+          const now = Date.now();
+          if (now - lastWheel < 250) return;
+          lastWheel = now;
+          go(Math.sign(e.deltaY || e.deltaX));
+        }}
+      >
+        <For each={props.images}>
+          {(src, k) => (
+            <img
+              class="slide"
+              classList={{ center: offset(k()) === 0, near: Math.abs(offset(k())) === 1 }}
+              style={{ "--off": Math.max(-2, Math.min(2, offset(k()))) }}
+              src={src}
+              alt=""
+              onClick={() => offset(k()) !== 0 && go(offset(k()))}
+            />
+          )}
+        </For>
+        <button class="car-nav prev" aria-label="Anterior" onClick={() => go(-1)}>‹</button>
+        <button class="car-nav next" aria-label="Próxima" onClick={() => go(1)}>›</button>
+        <div class="car-foot">
+          <span>{i() + 1} / {n}</span>
+          <button class="hint" onClick={() => props.onClose(i())}>
+            <Glyph b="B" /> Fechar
+          </button>
+        </div>
+      </div>
+    </Portal>
+  );
+}
+
+/** Último card de uma fileira: leva à Biblioteca com o filtro certo. */
+export function MoreCard(props: { total: number; onSelect: () => void }) {
+  return (
+    <button class="card more" data-nav onClick={props.onSelect}>
+      <div class="card-art more-art">
+        <span class="more-arrow">→</span>
+        <b>Ver todos</b>
+        <span>{props.total} jogos</span>
+      </div>
+    </button>
   );
 }
 

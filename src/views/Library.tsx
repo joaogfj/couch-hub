@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
-import { games, push, setFeatured } from "../store";
+import { games, push, setFeatured, switchTab } from "../store";
 import { GameCard } from "../ui";
 import { focusFirst, onAction } from "../input";
 
@@ -22,6 +22,13 @@ const SORTS = [
 // Mantidos entre visitas à tela.
 const [filter, setFilter] = createSignal<FilterId>("all");
 const [sort, setSort] = createSignal(0);
+
+/** Abre a Biblioteca já no filtro e na ordem certos (card "Ver mais" da tela inicial). */
+export function openLibrary(f: FilterId, sortId: (typeof SORTS)[number]["id"] = "az") {
+  setFilter(f);
+  setSort(SORTS.findIndex((s) => s.id === sortId));
+  switchTab("library");
+}
 
 export default function Library() {
   const list = createMemo(() => {
