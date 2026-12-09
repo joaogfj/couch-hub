@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, onCleanup, onMount } from "solid-js";
+import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { games, push, setFeatured } from "../store";
 import { GameCard } from "../ui";
 import { focusFirst, onAction } from "../input";
@@ -54,9 +54,12 @@ export default function Library() {
       <div class="filters" data-row data-nav-group="filters">
         <For each={FILTERS}>
           {(f) => (
-            <button class="chip" classList={{ active: filter() === f.id }} data-nav onClick={() => setFilter(f.id)}>
-              {f.label}
-            </button>
+            // Loja sem nenhum jogo (ex.: GOG não instalado) nem aparece.
+            <Show when={!["steam", "epic", "gog"].includes(f.id) || games.some((g) => g.source === f.id)}>
+              <button class="chip" classList={{ active: filter() === f.id }} data-nav onClick={() => setFilter(f.id)}>
+                {f.label}
+              </button>
+            </Show>
           )}
         </For>
         <span class="sort-label">Ordem: {SORTS[sort()].label}</span>

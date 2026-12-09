@@ -14,11 +14,14 @@ export function GameCard(props: {
 }) {
   const m = () => (props.game.steamAppId ? meta[props.game.steamAppId] : undefined);
   const [stage, setStage] = createSignal(0); // 0 capa vertical, 1 header, 2 texto
+  // Jogo da Epic usa a capa da própria Epic; os outros, a da Steam.
   const src = () => {
     const mm = m();
-    if (!mm) return undefined;
-    if (stage() === 0 && mm.capsule) return mm.capsule;
-    if (stage() <= 1 && mm.header) return mm.header;
+    const own = props.game.cover ?? undefined;
+    if (stage() === 0 && props.game.source !== "steam" && own) return own;
+    if (stage() === 0 && mm?.capsule) return mm.capsule;
+    if (stage() === 0 && own) return own;
+    if (stage() <= 1 && mm?.header) return mm.header;
     return undefined;
   };
   createEffect(() => {
@@ -123,6 +126,10 @@ export function Backdrop() {
     const g = id ? gameById(id) : undefined;
     return g?.steamAppId ? meta[g.steamAppId] : undefined;
   };
+  const ownHero = () => {
+    const id = featured();
+    return (id ? gameById(id)?.hero : undefined) ?? undefined;
+  };
   const [layers, setLayers] = createSignal<{ key: number; src: string }[]>([]);
   const [video, setVideo] = createSignal<{ hls?: string; mp4?: string } | undefined>();
   let key = 0;
@@ -130,7 +137,7 @@ export function Backdrop() {
 
   createEffect(() => {
     const mm = m();
-    const src = mm?.hero ?? mm?.header ?? mm?.screenshots[0];
+    const src = mm?.hero ?? mm?.header ?? mm?.screenshots[0] ?? ownHero();
     setVideo(undefined);
     clearTimeout(timer);
     if (!src) return;
@@ -189,12 +196,26 @@ export function TrailerPlayer(props: { src: string; poster?: string; onClose: ()
 // ---------- Botões do controle ----------
 
 /** Botões no padrão do DualSense (PS5). As chaves seguem a posição Xbox/Gamepad API. */
-const PS: Record<string, [string, string]> = {
-  A: ["✕", "cross"], B: ["○", "circle"], X: ["□", "square"], Y: ["△", "triangle"],
-  LB: ["L1", "shoulder"], RB: ["R1", "shoulder"], "☰": ["OPTIONS", "pill"], "⧉": ["CREATE", "pill"],
+// Símbolos do DualSense desenhados em SVG: centralizados em qualquer fonte.
+const SHAPE: Record<string, () => JSX.Element> = {
+  A: () => <path d="M6 6l8 8M14 6l-8 8" />,
+  B: () => <circle cx="10" cy="10" r="5" />,
+  X: () => <rect x="5.5" y="5.5" width="9" height="9" rx="0.8" />,
+  Y: () => <path d="M10 4.8l5.6 9.7H4.4z" />,
 };
+const CLASS: Record<string, string> = { A: "cross", B: "circle", X: "square", Y: "triangle" };
+const LABEL: Record<string, string> = { LB: "L1", RB: "R1", "☰": "OPTIONS", "⧉": "CREATE" };
 export function Glyph(props: { b: "A" | "B" | "X" | "Y" | "LB" | "RB" | "☰" | "⧉" }) {
-  return <span class={`glyph ps-${PS[props.b][1]}`}>{PS[props.b][0]}</span>;
+  const shape = SHAPE[props.b];
+  if (shape) {
+    return (
+      <span class={`glyph ps-${CLASS[props.b]}`}>
+        <svg viewBox="0 0 20 20" aria-hidden="true">{shape()}</svg>
+      </span>
+    );
+  }
+  const pill = props.b === "☰" || props.b === "⧉";
+  return <span class={`glyph ${pill ? "ps-pill" : "ps-shoulder"}`}>{LABEL[props.b]}</span>;
 }
 
 export function Hints(props: { items: [Parameters<typeof Glyph>[0]["b"], string][] }) {

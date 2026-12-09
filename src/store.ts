@@ -1,6 +1,6 @@
 import { createSignal, createMemo, batch } from "solid-js";
 import { createStore, reconcile } from "solid-js/store";
-import { api, on, type Game, type Meta, type Status, type Settings } from "./api";
+import { api, on, type Game, type Meta, type Status, type Settings, type Profile } from "./api";
 
 // ---------- Biblioteca ----------
 
@@ -107,6 +107,11 @@ export function toast(text: string, ms = 4200) {
 
 export const [settings, setSettings] = createSignal<Settings | null>(null);
 
+// ---------- Conta ----------
+
+export const [profile, setProfile] = createSignal<Profile | null>(null);
+export const loadProfile = () => api.profile().then(setProfile).catch(() => {});
+
 // ---------- Eventos do backend ----------
 
 export function wireEvents() {
@@ -115,6 +120,13 @@ export function wireEvents() {
     if (!running) refresh(false);
   });
   on("library-stale", () => refresh(true));
+  // Login na Steam concluído (ou sessão expirada): atualiza perfil e biblioteca.
+  on("accounts-changed", async () => {
+    await loadProfile();
+    if (profile()?.steamConnected) toast("Steam conectada. Buscando todos os seus jogos…");
+    refresh(true);
+  });
+  loadProfile();
 }
 
 // Enquanto houver download, atualiza o progresso a cada 4s (só leitura local).

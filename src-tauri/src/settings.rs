@@ -28,7 +28,10 @@ pub struct Settings {
     pub kill_list: Vec<KillEntry>,
     pub shutdown_wsl: bool,
     pub high_performance_power: bool,
-    pub restore_on_exit: bool,
+    /// Reabrir ao sair do modo console o que estava aberto antes.
+    pub reopen_on_exit: bool,
+    /// Ligar o Foco ("Não incomodar") do Windows no modo console.
+    pub mute_notifications: bool,
     pub trailer_sound: bool,
     /// Abrir sempre em tela cheia e no modo console.
     pub console_on_startup: bool,
@@ -68,7 +71,8 @@ impl Default for Settings {
             ],
             shutdown_wsl: true,
             high_performance_power: true,
-            restore_on_exit: false,
+            reopen_on_exit: true,
+            mute_notifications: true,
             trailer_sound: false,
             console_on_startup: true,
         }

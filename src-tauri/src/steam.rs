@@ -217,3 +217,102 @@ pub fn running_app_id() -> u32 {
         .and_then(|k| k.get_value::<u32, _>("RunningAppID"))
         .unwrap_or(0)
 }
+
+// ---------- Perfil e conta (sem chave da Web API) ----------
+
+/// Nome e foto da conta logada na Steam deste PC, lidos do disco.
+pub fn profile() -> Option<(u64, String, Option<String>)> {
+    use base64::Engine;
+    let root = root()?;
+    let id = current_steam_id(&root)?;
+    let v = read_vdf(&root.join(r"config\loginusers.vdf"))?;
+    let name = v
+        .path(&["users", &id.to_string()])
+        .and_then(|u| u.str("PersonaName"))
+        .map(fix_mojibake)
+        .unwrap_or_else(|| "Jogador".into());
+    let avatar = std::fs::read(root.join(format!(r"config\avatarcache\{id}.png")))
+        .ok()
+        .map(|b| format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(b)));
+    Some((id, name, avatar))
+}
+
+/// Appids de tudo que a conta tem, pela loja logada (cookie salvo do login).
+pub async fn owned_appids(client: &reqwest::Client, cookie: &str) -> anyhow::Result<Vec<u32>> {
+    let v: serde_json::Value = client
+        .get("https://store.steampowered.com/dynamicstore/userdata/")
+        .header("Cookie", cookie)
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await?;
+    let ids: Vec<u32> = v
+        .get("rgOwnedApps")
+        .and_then(|a| a.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_u64()).map(|x| x as u32).collect())
+        .unwrap_or_default();
+    anyhow::ensure!(!ids.is_empty(), "a sessão da Steam expirou");
+    Ok(ids)
+}
+
+/// Monta os jogos da conta a partir dos appids e dos nomes vindos da loja.
+pub fn games_from_ids(ids: &[u32], names: &HashMap<u32, String>) -> Vec<Game> {
+    let stats = root()
+        .and_then(|r| current_steam_id(&r).map(|id| local_stats(&r, id)))
+        .unwrap_or_default();
+    ids.iter()
+        .filter(|id| !NOT_GAMES.contains(id))
+        .filter_map(|id| {
+            let name = names.get(id)?;
+            let mut g = base_game(*id, name);
+            if let Some(s) = stats.get(id) {
+                g.last_played = s.last_played;
+                g.playtime_min = s.playtime_min.filter(|p| *p > 0);
+            }
+            Some(g)
+        })
+        .collect()
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Achievement {
+    pub name: String,
+    pub description: String,
+    pub icon: String,
+    pub unlocked: bool,
+    pub unlocked_at: Option<i64>,
+}
+
+fn xml_tag(block: &str, tag: &str) -> Option<String> {
+    let start = block.find(&format!("<{tag}>"))? + tag.len() + 2;
+    let end = start + block[start..].find(&format!("</{tag}>"))?;
+    let raw = block[start..end].trim();
+    let raw = raw.strip_prefix("<![CDATA[").and_then(|r| r.strip_suffix("]]>")).unwrap_or(raw);
+    Some(raw.trim().to_string())
+}
+
+/// Conquistas pelo perfil público da comunidade Steam (em português quando existe).
+pub async fn achievements(client: &reqwest::Client, steam_id: u64, app_id: u32) -> anyhow::Result<Vec<Achievement>> {
+    let url = format!("https://steamcommunity.com/profiles/{steam_id}/stats/{app_id}/achievements/?xml=1&l=brazilian");
+    let body = client.get(url).send().await?.error_for_status()?.text().await?;
+    anyhow::ensure!(body.contains("<playerstats>"), "perfil privado ou jogo sem conquistas");
+    let mut out = Vec::new();
+    for chunk in body.split("<achievement").skip(1) {
+        let unlocked = chunk.starts_with(" closed=\"1\"");
+        let name = xml_tag(chunk, "name").unwrap_or_default();
+        if name.is_empty() {
+            continue;
+        }
+        let icon = if unlocked { xml_tag(chunk, "iconClosed") } else { xml_tag(chunk, "iconOpen") };
+        out.push(Achievement {
+            name,
+            description: xml_tag(chunk, "description").unwrap_or_default(),
+            icon: icon.unwrap_or_default(),
+            unlocked,
+            unlocked_at: xml_tag(chunk, "unlockTimestamp").and_then(|t| t.parse().ok()),
+        });
+    }
+    Ok(out)
+}

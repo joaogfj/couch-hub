@@ -16,7 +16,8 @@ let settings = {
   ],
   shutdownWsl: true,
   highPerformancePower: true,
-  restoreOnExit: false,
+  reopenOnExit: true,
+  muteNotifications: true,
   trailerSound: false,
 };
 let consoleActive = false;
@@ -49,6 +50,13 @@ export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}
     case "save_settings":
       settings = args.value as typeof settings;
       return;
+    case "profile":
+      return { name: "LanHouse", avatar: null, steamConnected: false };
+    case "achievements":
+      return [
+        { name: "Primeira vitória", description: "Vença uma partida", icon: "", unlocked: true, unlockedAt: 1765000000 },
+        { name: "Mestre", description: "Vença 100 partidas", icon: "", unlocked: false },
+      ];
     case "launch_game":
     case "install_game":
       console.info(cmd, args.id);

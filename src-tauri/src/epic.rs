@@ -53,7 +53,10 @@ pub fn scan() -> Vec<Game> {
                         .get("categories")
                         .and_then(Value::as_array)
                         .is_some_and(|c| c.iter().any(|c| c.get("path").and_then(Value::as_str) == Some("games")));
-                    if !is_game || it.get("mainGameItem").is_some() {
+                    // Jogos base trazem mainGameItem vazio; DLCs apontam para o jogo principal.
+                    let is_dlc = it.pointer("/mainGameItem/id").and_then(Value::as_str).is_some_and(|s| !s.is_empty());
+                    let cats = it.get("categories").map(|c| c.to_string()).unwrap_or_default();
+                    if !is_game || is_dlc || cats.contains("addons") {
                         continue;
                     }
                     let title = it.get("title").and_then(Value::as_str).unwrap_or("");
@@ -63,10 +66,26 @@ pub fn scan() -> Vec<Game> {
                         .pointer("/releaseInfo/0/appId")
                         .and_then(Value::as_str)
                         .unwrap_or("");
-                    if title.is_empty() || app.is_empty() || games.iter().any(|g| g.id == format!("epic:{app}")) {
+                    let lower = title.to_lowercase();
+                    let is_test = ["beta", "public testing", "test server", "playtest", "legacy mode"].iter().any(|w| lower.contains(w));
+                    if title.is_empty() || app.is_empty() || is_test {
+                        continue;
+                    }
+                    let img = |kind: &str| {
+                        it.get("keyImages").and_then(Value::as_array).and_then(|imgs| {
+                            imgs.iter()
+                                .find(|i| i.get("type").and_then(Value::as_str) == Some(kind))
+                                .and_then(|i| i.get("url")?.as_str().map(String::from))
+                        })
+                    };
+                    if let Some(g) = games.iter_mut().find(|g| g.id == format!("epic:{app}")) {
+                        g.cover = g.cover.take().or_else(|| img("DieselGameBoxTall"));
+                        g.hero = g.hero.take().or_else(|| img("DieselGameBox"));
                         continue;
                     }
                     let mut g = Game::new("epic", app, title);
+                    g.cover = img("DieselGameBoxTall");
+                    g.hero = img("DieselGameBox");
                     g.launch = uri(ns, cat, app, "launch");
                     g.install_uri = Some(uri(ns, cat, app, "install"));
                     games.push(g);

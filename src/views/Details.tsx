@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createResource, createSignal, For, onMount, Show } from "solid-js";
 import { Portal } from "solid-js/web";
 import { api } from "../api";
 import { gameById, meta, runningId, setFeatured, toast } from "../store";
@@ -15,6 +15,18 @@ export default function Details(props: { id: string }) {
   const [trailer, setTrailer] = createSignal(false);
   const [shot, setShot] = createSignal<string | null>(null);
   const [busy, setBusy] = createSignal(false);
+  // Conquistas pelo perfil público da Steam (só jogos da própria Steam).
+  const [achievements] = createResource(
+    () => (g()?.source === "steam" ? g()?.steamAppId : undefined),
+    (id) =>
+      api
+        .achievements(id)
+        .then((list) =>
+          [...list].sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || (b.unlockedAt ?? 0) - (a.unlockedAt ?? 0)),
+        )
+        .catch(() => []),
+  );
+  const unlocked = () => achievements()?.filter((a) => a.unlocked).length ?? 0;
 
   onMount(() => {
     setFeatured(props.id);
@@ -98,6 +110,30 @@ export default function Details(props: { id: string }) {
                   {(s) => (
                     <button class="shot" data-nav onClick={() => setShot(s)}>
                       <img src={s.replace(".jpg", ".600x338.jpg")} onError={(e) => (e.currentTarget.src = s)} loading="lazy" alt="" />
+                    </button>
+                  )}
+                </For>
+              </div>
+            </section>
+          </Show>
+
+          <Show when={achievements()?.length}>
+            <section class="row" data-row>
+              <h2>
+                Conquistas <span class="count">{unlocked()} de {achievements()!.length}</span>
+              </h2>
+              <div class="ach-bar">
+                <div style={{ width: `${(unlocked() / achievements()!.length) * 100}%` }} />
+              </div>
+              <div class="row-track achs" data-scroll-x data-nav-group="achs">
+                <For each={achievements()}>
+                  {(a) => (
+                    <button class="ach" classList={{ locked: !a.unlocked }} data-nav>
+                      <img src={a.icon} alt="" loading="lazy" />
+                      <span class="ach-text">
+                        <b>{a.name}</b>
+                        <small>{a.description || (a.unlocked ? "Desbloqueada" : "Conquista secreta")}</small>
+                      </span>
                     </button>
                   )}
                 </For>

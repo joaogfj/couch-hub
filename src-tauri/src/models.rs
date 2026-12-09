@@ -23,6 +23,9 @@ pub struct Game {
     pub launch: String,
     pub launch_dir: Option<String>,
     pub install_uri: Option<String>,
+    /// Capa e fundo da própria loja, para quando não há app da Steam correspondente.
+    pub cover: Option<String>,
+    pub hero: Option<String>,
 }
 
 impl Game {
@@ -42,6 +45,8 @@ impl Game {
             launch: String::new(),
             launch_dir: None,
             install_uri: None,
+            cover: None,
+            hero: None,
         }
     }
 }
@@ -63,4 +68,7 @@ pub struct Meta {
     pub trailer: Option<String>,
     pub trailer_poster: Option<String>,
     pub screenshots: Vec<String>,
+    /// Tipo na loja da Steam (0 = jogo; DLC, trilha sonora etc. são outros).
+    #[serde(default)]
+    pub kind: Option<u32>,
 }

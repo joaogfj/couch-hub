@@ -1,6 +1,6 @@
 import { For, onMount, Show } from "solid-js";
 import { api, type Settings as S } from "../api";
-import { refresh, setSettings, settings, setStatus, status, toast } from "../store";
+import { profile, refresh, setSettings, settings, setStatus, status, toast } from "../store";
 import { focusFirst } from "../input";
 import { enterConsole } from "../console";
 
@@ -22,6 +22,11 @@ export default function Settings() {
     update({ killList: list });
   };
 
+  const connectSteam = () => {
+    toast("Entre na sua conta na janela da Steam. Ela fecha sozinha quando terminar.", 7000);
+    api.connectSteam().catch((e) => toast(String(e)));
+  };
+
   const sunshine = async () => {
     toast("Aceite o aviso de administrador do Windows para cadastrar no Sunshine.");
     try {
@@ -39,33 +44,39 @@ export default function Settings() {
         <div class="settings" data-scroll-y>
           <section data-row>
             <h2>Contas</h2>
-            <p class="help">
-              Sem chave, a Couch Hub mostra só os jogos da Steam instalados neste PC. Com a chave, aparece a conta inteira.
-              Pegue a sua em <b>steamcommunity.com/dev/apikey</b> (qualquer domínio serve). Epic e GOG são lidos
-              direto dos launchers quando estão instalados e logados.
-            </p>
-            <label class="field">
-              <span>Chave da Steam Web API</span>
-              <input
-                data-nav
-                type="password"
-                value={s().steamApiKey}
-                placeholder="Cole aqui"
-                onChange={(e) => update({ steamApiKey: e.currentTarget.value.trim() })}
-              />
-            </label>
-            <label class="field">
-              <span>SteamID64 (opcional, detectado sozinho)</span>
-              <input
-                data-nav
-                value={s().steamId}
-                placeholder="765611…"
-                onChange={(e) => update({ steamId: e.currentTarget.value.trim() })}
-              />
-            </label>
+            <div class="account">
+              <Show when={profile()?.avatar} fallback={<div class="avatar empty" />}>
+                {(src) => <img class="avatar" src={src()} alt="" />}
+              </Show>
+              <div>
+                <b>{profile()?.name ?? "Steam não encontrada"}</b>
+                <span>
+                  {profile()?.steamConnected
+                    ? "Steam conectada: todos os jogos da conta aparecem."
+                    : "Steam não conectada: aparecem só os jogos instalados neste PC."}
+                </span>
+              </div>
+            </div>
+            <div class="actions">
+              <Show
+                when={profile()?.steamConnected}
+                fallback={
+                  <button class="btn primary" data-nav onClick={connectSteam}>
+                    Conectar Steam
+                  </button>
+                }
+              >
+                <button class="btn" data-nav onClick={() => api.disconnectSteam()}>
+                  Desconectar Steam
+                </button>
+              </Show>
             <button class="btn" data-nav onClick={() => refresh(true).then(() => toast("Biblioteca atualizada"))}>
               Atualizar biblioteca
             </button>
+            </div>
+            <p class="help">
+              A Epic é lida do launcher da Epic neste PC, com os jogos que você já resgatou. Não precisa entrar de novo.
+            </p>
           </section>
 
           <section data-row>
@@ -101,8 +112,11 @@ export default function Settings() {
               >
                 <span class="switch" /> Sempre abrir em tela cheia no modo console
               </button>
-              <button class="toggle" classList={{ on: s().restoreOnExit }} data-nav onClick={() => update({ restoreOnExit: !s().restoreOnExit })}>
-                <span class="switch" /> Reabrir o que foi fechado ao sair do modo console
+              <button class="toggle" classList={{ on: s().reopenOnExit }} data-nav onClick={() => update({ reopenOnExit: !s().reopenOnExit })}>
+                <span class="switch" /> Reabrir o que estava aberto ao sair do modo console
+              </button>
+              <button class="toggle" classList={{ on: s().muteNotifications }} data-nav onClick={() => update({ muteNotifications: !s().muteNotifications })}>
+                <span class="switch" /> Silenciar notificações do Windows (Foco)
               </button>
             </div>
             <button class="btn primary" data-nav onClick={enterConsole}>

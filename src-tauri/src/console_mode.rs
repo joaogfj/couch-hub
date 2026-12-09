@@ -24,8 +24,29 @@ const PROTECTED: &[&str] = &[
 #[serde(rename_all = "camelCase")]
 struct State {
     active: bool,
-    closed_exes: Vec<String>,
+    /// Linha de comando (programa + argumentos) de cada app fechado, para reabrir igual.
+    #[serde(default)]
+    relaunch: Vec<Vec<String>>,
     previous_power_scheme: Option<String>,
+    #[serde(default)]
+    focus_started: bool,
+}
+
+/// API oficial de Foco do Windows 11 (liga o "Não incomodar").
+fn focus(on: bool) -> bool {
+    // Se o Foco já estava ligado pelo usuário, não mexe (nem desliga depois).
+    let action = if on {
+        "if ($m.IsFocusActive) { 'ja' } else { $m.TryStartFocusSession([DateTimeOffset]::Now.AddHours(12)) | Out-Null; 'ok' }"
+    } else {
+        "$m.DeactivateFocus(); 'ok'"
+    };
+    let script = format!(
+        "$null = [Windows.UI.Shell.FocusSessionManager,Windows.UI.Shell,ContentType=WindowsRuntime]; \
+         if (-not [Windows.UI.Shell.FocusSessionManager]::IsSupported) {{ 'no'; exit }}; \
+         $m = [Windows.UI.Shell.FocusSessionManager]::GetDefault(); {action}"
+    );
+    run_hidden("powershell", &["-NoProfile", "-NonInteractive", "-Command", &script])
+        .is_some_and(|o| o.trim() == "ok")
 }
 
 fn state_path() -> std::path::PathBuf {
@@ -88,10 +109,18 @@ pub fn enter(cfg: &Settings) -> Report {
             continue;
         }
         freed += procs.iter().map(|p| p.memory()).sum::<u64>();
-        if let Some(exe) = procs.iter().find_map(|p| p.exe()) {
-            let exe = exe.to_string_lossy().to_string();
-            if !state.closed_exes.contains(&exe) {
-                state.closed_exes.push(exe);
+        // Guarda só os processos "raiz" (o pai não é outro app da lista), com os
+        // argumentos: o Claude Pessoal e o OpenBot Pessoal usam --user-data-dir.
+        for p in &procs {
+            let parent = p.parent().and_then(|pp| sys.process(pp)).map(base_name).unwrap_or_default();
+            let parent_targeted = targets.iter().any(|t| t.process.eq_ignore_ascii_case(&parent));
+            let cmd: Vec<String> = p.cmd().iter().map(|a| a.to_string_lossy().to_string()).collect();
+            let is_child = cmd.iter().any(|a| a.starts_with("--type="));
+            if parent_targeted || is_child || cmd.is_empty() {
+                continue;
+            }
+            if !state.relaunch.contains(&cmd) {
+                state.relaunch.push(cmd);
             }
         }
         // Primeiro pede para fechar (navegadores salvam a sessão)...
@@ -142,6 +171,10 @@ pub fn enter(cfg: &Settings) -> Report {
         }
     }
 
+    if cfg.mute_notifications && !state.active && focus(true) {
+        state.focus_started = true;
+    }
+
     state.active = true;
     save_state(&state);
     Report { closed, freed_mb: freed / 1024 / 1024, wsl_stopped }
@@ -158,12 +191,37 @@ pub fn exit() {
     if let Some(guid) = &state.previous_power_scheme {
         run_hidden("powercfg", &["/setactive", guid]);
     }
-    if cfg.restore_on_exit {
-        for exe in &state.closed_exes {
-            let _ = Command::new(exe).creation_flags(DETACHED).spawn();
+    if state.focus_started {
+        focus(false);
+    }
+    if cfg.reopen_on_exit {
+        for cmd in &state.relaunch {
+            if let Some((prog, args)) = cmd.split_first() {
+                if Command::new(prog).args(args).creation_flags(DETACHED).spawn().is_err() {
+                    if let Some(aumid) = store_app_id(prog) {
+                        let _ = Command::new("explorer.exe").arg(format!(r"shell:AppsFolder\{aumid}")).spawn();
+                    }
+                }
+            }
         }
     }
     save_state(&State::default());
+}
+
+/// Apps da Microsoft Store não abrem pelo .exe dentro de WindowsApps:
+/// monta o id "Pacote_editor!App" a partir da pasta e do AppxManifest.xml.
+fn store_app_id(exe: &str) -> Option<String> {
+    let lower = exe.to_lowercase();
+    let at = lower.find(r"\windowsapps\")? + r"\windowsapps\".len();
+    let folder = exe[at..].split('\\').next()?;
+    let name = folder.split('_').next()?;
+    let publisher = folder.rsplit("__").next()?;
+    let manifest = std::fs::read_to_string(std::path::Path::new(&exe[..at]).join(folder).join("AppxManifest.xml")).ok()?;
+    let i = manifest.find("<Application ")?;
+    let rest = &manifest[i..];
+    let id_at = rest.find("Id=\"")? + 4;
+    let app = &rest[id_at..id_at + rest[id_at..].find('"')?];
+    Some(format!("{name}_{publisher}!{app}"))
 }
 
 pub fn is_active() -> bool {

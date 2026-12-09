@@ -107,6 +107,7 @@ fn parse_item(it: &Value) -> Option<Meta> {
         trailer: hls,
         trailer_poster: poster,
         screenshots,
+        kind: it.get("type").and_then(Value::as_u64).map(|t| t as u32),
     })
 }
 

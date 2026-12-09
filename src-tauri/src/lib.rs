@@ -1,3 +1,4 @@
+mod accounts;
 mod console_mode;
 mod epic;
 mod gog;
@@ -102,6 +103,30 @@ async fn scan_library(app: AppHandle, state: State<'_, AppState>, online: bool) 
             match steam::owned_games(&state.client, cfg.steam_api_key.trim(), id).await {
                 Ok(list) => owned = list,
                 Err(e) => eprintln!("GetOwnedGames falhou: {e}"),
+            }
+        }
+    } else if let (true, Some(cookie)) = (online, accounts::steam_cookie()) {
+        // Conta conectada pela janela de login: lista tudo pela loja.
+        match steam::owned_appids(&state.client, &cookie).await {
+            Ok(ids) => {
+                metadata::fetch_missing(&state.client, &state.meta, &ids).await;
+                let names: HashMap<u32, String> = state
+                    .meta
+                    .meta
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .filter(|(_, m)| !m.name.is_empty() && m.kind.unwrap_or(0) == 0)
+                    .map(|(id, m)| (*id, m.name.clone()))
+                    .collect();
+                owned = steam::games_from_ids(&ids, &names);
+            }
+            Err(e) => {
+                eprintln!("Biblioteca da Steam falhou: {e}");
+                if e.to_string().contains("expirou") {
+                    accounts::disconnect_steam();
+                    let _ = app.emit("accounts-changed", ());
+                }
             }
         }
     }
@@ -333,6 +358,49 @@ async fn exit_console(app: AppHandle, quit: bool) -> Res<()> {
     Ok(())
 }
 
+// ---------- Contas ----------
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Profile {
+    name: Option<String>,
+    avatar: Option<String>,
+    steam_connected: bool,
+}
+
+#[tauri::command]
+fn profile() -> Profile {
+    let p = steam::profile();
+    Profile {
+        name: p.as_ref().map(|p| p.1.clone()),
+        avatar: p.and_then(|p| p.2),
+        steam_connected: accounts::steam_cookie().is_some() || !settings::load().steam_api_key.trim().is_empty(),
+    }
+}
+
+#[tauri::command]
+fn connect_steam(app: AppHandle) -> Res<()> {
+    accounts::open_steam_login(&app).map_err(err)
+}
+
+#[tauri::command]
+fn disconnect_steam(app: AppHandle) {
+    accounts::disconnect_steam();
+    let _ = app.emit("accounts-changed", ());
+}
+
+#[tauri::command]
+async fn achievements(state: State<'_, AppState>, app_id: u32) -> Res<Vec<steam::Achievement>> {
+    let cfg = settings::load();
+    let id = cfg
+        .steam_id
+        .parse::<u64>()
+        .ok()
+        .or_else(|| steam::profile().map(|p| p.0))
+        .ok_or("Steam não encontrada neste PC")?;
+    steam::achievements(&state.client, id, app_id).await.map_err(err)
+}
+
 #[tauri::command]
 fn toggle_fullscreen(app: AppHandle) {
     if let Some(w) = main_window(&app) {
@@ -429,6 +497,10 @@ pub fn run() {
             get_settings,
             save_settings,
             register_sunshine,
+            profile,
+            connect_steam,
+            disconnect_steam,
+            achievements,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar a Couch Hub");

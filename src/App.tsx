@@ -3,8 +3,7 @@ import { api, on } from "./api";
 import { onAction, focusFirst, focusEl } from "./input";
 import { enterConsole, leaveConsole } from "./console";
 import {
-  loadLibrary, pop, refresh, setStatus, stack, status, switchTab, TABS, toast, view, wireEvents, runningId, gameById,
-} from "./store";
+  loadLibrary, pop, refresh, setStatus, stack, status, switchTab, TABS, toast, view, wireEvents, runningId, gameById, profile } from "./store";
 import { Backdrop, Clock, Glyph, Hints, Toasts } from "./ui";
 import Home from "./views/Home";
 import Library from "./views/Library";
@@ -110,6 +109,14 @@ export default function App() {
             <span class="status-chip">Modo console</span>
           </Show>
           <Clock />
+          <Show when={profile()?.name}>
+            <div class="me">
+              <Show when={profile()?.avatar} fallback={<div class="avatar empty" />}>
+                {(src) => <img class="avatar" src={src()} alt="" />}
+              </Show>
+              <span>{profile()!.name}</span>
+            </div>
+          </Show>
         </div>
       </header>
 

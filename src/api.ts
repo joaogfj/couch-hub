@@ -26,6 +26,23 @@ export interface Game {
   /** null quando a loja não informa progresso. */
   downloadProgress?: number | null;
   installUri?: string;
+  /** Arte da própria loja (Epic), quando não há app da Steam correspondente. */
+  cover?: string | null;
+  hero?: string | null;
+}
+
+export interface Profile {
+  name?: string | null;
+  avatar?: string | null;
+  steamConnected: boolean;
+}
+
+export interface Achievement {
+  name: string;
+  description: string;
+  icon: string;
+  unlocked: boolean;
+  unlockedAt?: number | null;
 }
 
 export interface Meta {
@@ -56,7 +73,8 @@ export interface Settings {
   killList: KillEntry[];
   shutdownWsl: boolean;
   highPerformancePower: boolean;
-  restoreOnExit: boolean;
+  reopenOnExit: boolean;
+  muteNotifications: boolean;
   trailerSound: boolean;
   consoleOnStartup: boolean;
 }
@@ -89,6 +107,10 @@ export const api = {
   getSettings: () => invoke<Settings>("get_settings"),
   saveSettings: (value: Settings) => invoke<void>("save_settings", { value }),
   registerSunshine: () => invoke<void>("register_sunshine"),
+  profile: () => invoke<Profile>("profile"),
+  connectSteam: () => invoke<void>("connect_steam"),
+  disconnectSteam: () => invoke<void>("disconnect_steam"),
+  achievements: (appId: number) => invoke<Achievement[]>("achievements", { appId }),
 };
 
 export const on = <T>(event: string, fn: (payload: T) => void) =>
