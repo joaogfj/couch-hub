@@ -93,6 +93,14 @@ export default function Settings() {
               >
                 <span class="switch" /> Plano de energia em alto desempenho
               </button>
+              <button
+                class="toggle"
+                classList={{ on: s().consoleOnStartup }}
+                data-nav
+                onClick={() => update({ consoleOnStartup: !s().consoleOnStartup })}
+              >
+                <span class="switch" /> Sempre abrir em tela cheia no modo console
+              </button>
               <button class="toggle" classList={{ on: s().restoreOnExit }} data-nav onClick={() => update({ restoreOnExit: !s().restoreOnExit })}>
                 <span class="switch" /> Reabrir o que foi fechado ao sair do modo console
               </button>

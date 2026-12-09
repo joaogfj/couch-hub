@@ -382,7 +382,11 @@ pub fn run() {
         console_mode::exit();
         return;
     }
-    let console = args.iter().any(|a| a == "--console");
+    // Modo console é o padrão; --no-console abre como app comum (para desenvolver).
+    // No build de desenvolvimento nunca liga sozinho (fecharia o Claude que está testando).
+    let console = !args.iter().any(|a| a == "--no-console")
+        && (args.iter().any(|a| a == "--console")
+            || (!cfg!(debug_assertions) && settings::load().console_on_startup));
 
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, argv, _| {
@@ -392,6 +396,14 @@ pub fn run() {
             bring_to_front(app);
         }))
         .plugin(tauri_plugin_opener::init())
+        .setup(move |app| {
+            if console {
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.set_fullscreen(true);
+                }
+            }
+            Ok(())
+        })
         .manage(AppState {
             client: reqwest::Client::builder()
                 .user_agent("CouchHub/0.1")

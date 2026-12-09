@@ -58,6 +58,7 @@ export interface Settings {
   highPerformancePower: boolean;
   restoreOnExit: boolean;
   trailerSound: boolean;
+  consoleOnStartup: boolean;
 }
 
 export interface Status {

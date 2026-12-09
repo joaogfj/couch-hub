@@ -64,7 +64,58 @@ export function GameCard(props: {
   );
 }
 
-// ---------- Fundo (arte + microtrailer) ----------
+// ---------- Fundo (arte + trailer) ----------
+
+// Pausa o vídeo de fundo com o trailer aberto ou com a janela escondida (jogo rodando).
+const [trailerOpen, setTrailerOpen] = createSignal(false);
+const [pageVisible, setPageVisible] = createSignal(!document.hidden);
+document.addEventListener("visibilitychange", () => setPageVisible(!document.hidden));
+
+type HlsLike = { destroy(): void };
+async function attachHls(el: HTMLVideoElement, src: string): Promise<HlsLike | undefined> {
+  if (el.canPlayType("application/vnd.apple.mpegurl")) {
+    el.src = src;
+    return;
+  }
+  const { default: Hls } = await import("hls.js/dist/hls.light.mjs");
+  const h = new Hls({ capLevelToPlayerSize: true, maxBufferLength: 20 });
+  // Começa direto na maior qualidade que cabe na tela, sem passar pelo 360p.
+  h.on(Hls.Events.MANIFEST_PARSED, (_e: unknown, d: { levels: { height: number }[] }) => {
+    const max = screen.height * devicePixelRatio;
+    let best = 0;
+    d.levels.forEach((l, i) => { if (l.height <= max && l.height >= d.levels[best].height) best = i; });
+    h.startLevel = best;
+  });
+  h.loadSource(src);
+  h.attachMedia(el);
+  return h;
+}
+
+function BackdropVideo(props: { hls?: string; mp4?: string; onFail: () => void }) {
+  let el!: HTMLVideoElement;
+  let hls: HlsLike | undefined;
+  let dead = false;
+  queueMicrotask(async () => {
+    if (props.hls) hls = await attachHls(el, props.hls).catch(() => undefined);
+    else if (props.mp4) el.src = props.mp4;
+    if (dead) hls?.destroy();
+    el.play().catch(() => {});
+  });
+  onCleanup(() => { dead = true; hls?.destroy(); el.removeAttribute("src"); el.load(); });
+  return (
+    <video
+      ref={el}
+      class="backdrop-video"
+      muted
+      loop
+      playsinline
+      // Pula a abertura com logos de produtora.
+      onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.duration > 45) v.currentTime = v.duration * 0.12; }}
+      onPlaying={(e) => e.currentTarget.classList.add("on")}
+      onError={props.onFail}
+    />
+  );
+}
 
 export function Backdrop() {
   const m = (): Meta | undefined => {
@@ -73,7 +124,7 @@ export function Backdrop() {
     return g?.steamAppId ? meta[g.steamAppId] : undefined;
   };
   const [layers, setLayers] = createSignal<{ key: number; src: string }[]>([]);
-  const [video, setVideo] = createSignal<string | undefined>();
+  const [video, setVideo] = createSignal<{ hls?: string; mp4?: string } | undefined>();
   let key = 0;
   let timer: number | undefined;
 
@@ -87,30 +138,17 @@ export function Backdrop() {
       const k = ++key;
       setLayers((l) => [...l.slice(-1), { key: k, src }]);
     }
-    // Só toca o microtrailer se o jogador ficar parado no jogo.
-    if (mm?.microTrailer) {
-      const url = mm.microTrailer;
-      timer = window.setTimeout(() => setVideo(url), 1600);
-    }
+    // Só toca o trailer se o jogador ficar parado no jogo. HLS = até 1080p; o microtrailer é o reserva.
+    const v = mm?.trailer ? { hls: mm.trailer } : mm?.microTrailer ? { mp4: mm.microTrailer } : undefined;
+    if (v) timer = window.setTimeout(() => setVideo(v), 1600);
   });
   onCleanup(() => clearTimeout(timer));
 
   return (
     <div class="backdrop" aria-hidden="true">
       <For each={layers()}>{(l) => <img class="backdrop-img" src={l.src} alt="" decoding="async" />}</For>
-      <Show when={video()} keyed>
-        {(url) => (
-          <video
-            class="backdrop-video"
-            src={url}
-            autoplay
-            muted
-            loop
-            playsinline
-            onPlaying={(e) => e.currentTarget.classList.add("on")}
-            onError={() => setVideo(undefined)}
-          />
-        )}
+      <Show when={!trailerOpen() && pageVisible() && video()} keyed>
+        {(v) => <BackdropVideo hls={v.hls} mp4={v.mp4} onFail={() => setVideo(undefined)} />}
       </Show>
       <div class="backdrop-shade" />
     </div>
@@ -121,26 +159,19 @@ export function Backdrop() {
 
 export function TrailerPlayer(props: { src: string; poster?: string; onClose: () => void }) {
   let el!: HTMLVideoElement;
-  let hls: { destroy(): void } | undefined;
+  let hls: HlsLike | undefined;
+  setTrailerOpen(true);
 
   const start = async () => {
     el.muted = false;
-    if (el.canPlayType("application/vnd.apple.mpegurl")) {
-      el.src = props.src;
-    } else {
-      const { default: Hls } = await import("hls.js/dist/hls.light.mjs");
-      const h = new Hls({ capLevelToPlayerSize: true, maxBufferLength: 20 });
-      h.loadSource(props.src);
-      h.attachMedia(el);
-      hls = h;
-    }
+    hls = await attachHls(el, props.src);
     el.play().catch(() => {
       el.muted = true;
       el.play();
     });
   };
   queueMicrotask(start);
-  onCleanup(() => hls?.destroy());
+  onCleanup(() => { hls?.destroy(); setTrailerOpen(false); });
 
   // Portal: fica acima da barra de abas, fora do empilhamento da tela.
   return (

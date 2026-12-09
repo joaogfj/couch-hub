@@ -30,6 +30,8 @@ pub struct Settings {
     pub high_performance_power: bool,
     pub restore_on_exit: bool,
     pub trailer_sound: bool,
+    /// Abrir sempre em tela cheia e no modo console.
+    pub console_on_startup: bool,
 }
 
 fn k(process: &str, label: &str, enabled: bool) -> KillEntry {
@@ -60,12 +62,15 @@ impl Default for Settings {
                 k("RiotClientServices", "Riot Client", true),
                 k("OneDrive", "OneDrive", true),
                 k("EpicGamesLauncher", "Epic Games Launcher (fica aberto à toa)", false),
-                k("claude", "Claude", false),
+                k("claude", "Claude (normal e Pessoal, e o Claude Code)", true),
+                k("OpenBot", "OpenBot (normal e Pessoal)", true),
+                k("cua-driver", "OpenBot (cua-driver)", true),
             ],
             shutdown_wsl: true,
             high_performance_power: true,
             restore_on_exit: false,
             trailer_sound: false,
+            console_on_startup: true,
         }
     }
 }
@@ -75,10 +80,17 @@ fn path() -> PathBuf {
 }
 
 pub fn load() -> Settings {
-    std::fs::read_to_string(path())
+    let mut s: Settings = std::fs::read_to_string(path())
         .ok()
         .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
+        .unwrap_or_default();
+    // Itens novos da lista padrão aparecem também para quem já salvou ajustes.
+    for d in Settings::default().kill_list {
+        if !s.kill_list.iter().any(|k| k.process.eq_ignore_ascii_case(&d.process)) {
+            s.kill_list.push(d);
+        }
+    }
+    s
 }
 
 pub fn save(s: &Settings) -> anyhow::Result<()> {
