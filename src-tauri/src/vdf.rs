@@ -130,4 +130,10 @@ mod tests {
         assert_eq!(app.num::<u32>("appid"), Some(730));
         assert_eq!(app.path(&["userconfig"]).unwrap().str("language"), Some("brazilian"));
     }
+
+    #[test]
+    fn fixes_double_encoded_names() {
+        assert_eq!(crate::steam::fix_mojibake_for_test("Call of DutyÂ®"), "Call of Duty®");
+        assert_eq!(crate::steam::fix_mojibake_for_test("Pokémon"), "Pokémon");
+    }
 }

@@ -87,8 +87,22 @@ fn local_stats(root: &Path, steam_id: u64) -> HashMap<u32, LocalStats> {
     out
 }
 
+/// A Steam às vezes grava nomes com UTF-8 codificado duas vezes ("Call of DutyÂ®").
+fn fix_mojibake(s: &str) -> String {
+    if !s.contains(['Â', 'Ã']) || s.chars().any(|c| c as u32 > 0xFF) {
+        return s.to_string();
+    }
+    let bytes: Vec<u8> = s.chars().map(|c| c as u32 as u8).collect();
+    String::from_utf8(bytes).unwrap_or_else(|_| s.to_string())
+}
+
+#[cfg(test)]
+pub fn fix_mojibake_for_test(s: &str) -> String {
+    fix_mojibake(s)
+}
+
 fn base_game(app_id: u32, title: &str) -> Game {
-    let mut g = Game::new("steam", &app_id.to_string(), title);
+    let mut g = Game::new("steam", &app_id.to_string(), &fix_mojibake(title));
     g.steam_app_id = Some(app_id);
     g.launch = format!("steam://rungameid/{app_id}");
     g.install_uri = Some(format!("steam://install/{app_id}"));

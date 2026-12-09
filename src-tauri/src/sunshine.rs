@@ -61,7 +61,7 @@ pub fn register() -> anyhow::Result<()> {
 
     // Copia com UAC e reinicia o serviço para o Sunshine reler a lista.
     let inner = format!(
-        "Copy-Item -LiteralPath '{}' -Destination '{}' -Force; Restart-Service SunshineService -ErrorAction SilentlyContinue",
+        "Copy-Item -LiteralPath '{}' -Destination '{}' -Force; if ((Get-Service SunshineService -ErrorAction SilentlyContinue).Status -eq 'Running') {{ Restart-Service SunshineService }}",
         staged.display(),
         target.display()
     );
