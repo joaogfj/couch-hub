@@ -22,7 +22,9 @@ export interface Game {
   lastPlayed?: number;
   playtimeMin?: number;
   steamAppId?: number;
-  downloadProgress?: number;
+  busy: boolean;
+  /** null quando a loja não informa progresso. */
+  downloadProgress?: number | null;
   installUri?: string;
 }
 

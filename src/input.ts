@@ -21,7 +21,11 @@ function dispatch(a: Action) {
   document.body.classList.add("pad-mode");
   for (const h of [...handlers]) if (h(a) === true) return;
   if (a === "up" || a === "down" || a === "left" || a === "right") move(a);
-  else if (a === "accept") (document.activeElement as HTMLElement | null)?.click();
+  else if (a === "accept") {
+    const el = document.activeElement as HTMLElement | null;
+    if (el && el !== document.body) el.click();
+    else move("down"); // nada focado (ex.: depois de um clique no fundo): foca o primeiro item
+  }
 }
 
 // ---------- Navegação espacial ----------
@@ -127,8 +131,8 @@ const keys: Record<string, Action> = {
 
 window.addEventListener("keydown", (e) => {
   const typing = (e.target as HTMLElement)?.tagName === "INPUT";
-  if (typing && !["ArrowUp", "ArrowDown", "Escape", "Enter"].includes(e.key)) return;
-  if (typing && e.key === "Enter") return;
+  // Num campo de texto, só setas verticais, Esc e F1 saem do campo; o resto é digitação.
+  if (typing && !["ArrowUp", "ArrowDown", "Escape", "F1"].includes(e.key)) return;
   const a = keys[e.key];
   if (!a) return;
   e.preventDefault();

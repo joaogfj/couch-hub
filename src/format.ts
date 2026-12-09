@@ -25,3 +25,13 @@ export function lastPlayed(ts?: number) {
 }
 
 export const year = (ts?: number) => (ts ? new Date(ts * 1000).getFullYear() : null);
+
+export type GameStatus = { label: string; kind: "ok" | "busy" | "missing"; pct?: number };
+
+/** Status único do jogo, usado nas capas, no destaque e nos detalhes. */
+export function gameStatus(g: { installed: boolean; busy: boolean; downloadProgress?: number | null }): GameStatus {
+  const pct = g.downloadProgress == null ? undefined : Math.round(g.downloadProgress * 100);
+  const suffix = pct === undefined ? "…" : ` ${pct}%`;
+  if (g.busy) return { label: (g.installed ? "Atualizando" : "Baixando") + suffix, kind: "busy", pct };
+  return g.installed ? { label: "Instalado", kind: "ok" } : { label: "Não instalado", kind: "missing" };
+}

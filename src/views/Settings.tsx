@@ -8,7 +8,7 @@ export default function Settings() {
   onMount(async () => {
     setSettings(await api.getSettings());
     setStatus(await api.status());
-    requestAnimationFrame(() => focusFirst(".settings [data-nav]"));
+    requestAnimationFrame(() => focusFirst(".settings .btn, .settings .toggle"));
   });
 
   const update = (patch: Partial<S>) => {

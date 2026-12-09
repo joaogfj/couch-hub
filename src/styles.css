@@ -45,7 +45,9 @@ h1, h2 { font-weight: 650; }
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-rows: 5.25rem 1fr 3.75rem;
+  grid-template-rows: 5.25rem minmax(0, 1fr) 3.75rem;
+  /* Sem isso, fileiras largas (screenshots) alargam a página e empurram o rodapé para fora. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .topbar {
@@ -78,7 +80,7 @@ h1, h2 { font-weight: 650; }
 }
 .status-chip.live { background: rgba(126, 226, 168, 0.14); color: var(--ok); }
 
-.stage { position: relative; z-index: 1; min-height: 0; }
+.stage { position: relative; z-index: 1; min-height: 0; min-width: 0; }
 
 .footer {
   position: relative;
@@ -103,11 +105,14 @@ h1, h2 { font-weight: 650; }
   color: #0b0c0f;
   background: var(--fg);
 }
-.g-65 { background: #6fd36f; }  /* A */
-.g-66 { background: #ff6b6b; }  /* B */
-.g-88 { background: #5aa9ff; }  /* X */
-.g-89 { background: #ffd45a; }  /* Y */
-.g-LB, .g-RB { border-radius: 0.35rem; background: var(--faint); color: var(--fg); }
+/* DualSense: símbolo colorido em círculo escuro. */
+.ps-cross, .ps-circle, .ps-square, .ps-triangle { background: rgba(244, 241, 234, 0.14); font-size: 0.95rem; font-weight: 700; }
+.ps-cross { color: #8fb6ff; }
+.ps-circle { color: #ff7a7a; }
+.ps-square { color: #ff92d0; }
+.ps-triangle { color: #49dfc0; }
+.ps-shoulder { border-radius: 0.35rem; background: rgba(244, 241, 234, 0.14); color: var(--fg); font-size: 0.72rem; }
+.ps-pill { border-radius: 0.35rem; background: rgba(244, 241, 234, 0.14); color: var(--fg); font-size: 0.6rem; letter-spacing: 0.04em; padding: 0 0.45rem; }
 
 /* ---------- Fundo ---------- */
 
@@ -146,13 +151,15 @@ h1, h2 { font-weight: 650; }
 .home { height: 100%; display: grid; grid-template-rows: 21rem 1fr; }
 .hero-info { padding: 1.5rem var(--pad-x) 1.75rem; display: flex; align-items: flex-end; }
 .hero-text { max-width: 44rem; display: grid; gap: 1rem; }
-.logo-img { max-width: 26rem; max-height: 9rem; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 0.25rem 1.5rem rgba(0, 0, 0, 0.6)); }
+/* O brilho claro deixa legíveis logos escuros (ex.: Counter-Strike 2). */
+.logo-img { max-width: 26rem; max-height: 9rem; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 0 0.5rem rgba(244, 241, 234, 0.28)) drop-shadow(0 0.25rem 1.5rem rgba(0, 0, 0, 0.6)); }
 .logo-img.big { max-width: 34rem; max-height: 12rem; }
 .logo-text { font-size: 3.4rem; line-height: 1.02; letter-spacing: -0.02em; font-weight: 750; text-wrap: balance; }
 .logo-text.big { font-size: 4.4rem; }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; color: var(--muted); font-size: 1.1rem; }
 .pill { padding: 0.2rem 0.75rem; border-radius: 99rem; background: var(--faint); color: var(--fg); font-weight: 600; font-size: 0.95rem; }
 .pill.ok { background: rgba(126, 226, 168, 0.16); color: var(--ok); }
+.pill.busy { background: rgba(255, 162, 69, 0.18); color: var(--accent); }
 .hero-desc {
   font-size: 1.15rem;
   line-height: 1.5;
@@ -253,6 +260,8 @@ h1, h2 { font-weight: 650; }
 .src-gog { color: #c79bff; }
 .card-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 0.35rem; background: rgba(0, 0, 0, 0.6); z-index: 1; }
 .card-progress div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.6s; }
+.card-progress.indeterminate div { animation: slide 1.4s linear infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 
 /* ---------- Biblioteca ---------- */
 

@@ -10,6 +10,11 @@ use winreg::RegKey;
 
 const STEAMID64_BASE: u64 = 76561197960265728;
 
+// StateFlags do appmanifest.
+const FULLY_INSTALLED: u32 = 4;
+/// UpdateRunning | UpdateStarted | Downloading | Staging | Committing | Preallocating
+const BUSY: u32 = 256 | 1024 | 1_048_576 | 2_097_152 | 4_194_304 | 524_288;
+
 /// Apps que não são jogos e aparecem como instalados.
 const NOT_GAMES: &[u32] = &[228980, 431960, 1070560, 1391110, 1493710, 1628350, 2180100, 250820];
 
@@ -136,14 +141,21 @@ pub fn scan_local() -> (Vec<Game>, Option<u64>) {
             }
             let mut g = base_game(app_id, title);
             let flags: u32 = app.num("StateFlags").unwrap_or(0);
-            // 4 = totalmente instalado; outros bits = atualizando/baixando.
-            g.installed = flags & 4 != 0;
-            g.install_dir = app.str("installdir").map(|d| apps.join("common").join(d).to_string_lossy().into());
+            let dir = app.str("installdir").map(|d| apps.join("common").join(d));
             g.size_bytes = app.num("SizeOnDisk").filter(|s: &u64| *s > 0);
-            let to_dl: u64 = app.num("BytesToDownload").unwrap_or(0);
-            let done: u64 = app.num("BytesDownloaded").unwrap_or(0);
-            if to_dl > 0 && done < to_dl {
-                g.download_progress = Some(done as f32 / to_dl as f32);
+            // 4 = instalado. Jogo com atualização pendente (2) continua jogável.
+            g.installed = flags & FULLY_INSTALLED != 0
+                || (g.size_bytes.is_some() && dir.as_ref().is_some_and(|d| d.exists()));
+            g.install_dir = dir.map(|d| d.to_string_lossy().into());
+            // Só conta como "baixando" se a Steam estiver mexendo no jogo agora.
+            if flags & BUSY != 0 {
+                g.busy = true;
+                let n = |k: &str| app.num::<u64>(k).unwrap_or(0);
+                let total = n("BytesToDownload") + n("BytesToStage");
+                let done = n("BytesDownloaded") + n("BytesStaged");
+                if total > 0 && done < total {
+                    g.download_progress = Some(done as f32 / total as f32);
+                }
             }
             if let Some(s) = stats.get(&app_id) {
                 g.last_played = s.last_played;

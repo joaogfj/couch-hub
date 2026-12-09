@@ -1,7 +1,8 @@
 import { createEffect, createSignal, For, onCleanup, Show, type JSX } from "solid-js";
+import { Portal } from "solid-js/web";
 import type { Game, Meta } from "./api";
 import { meta, featured, gameById, toasts } from "./store";
-import { SOURCE_LABEL } from "./format";
+import { gameStatus, SOURCE_LABEL } from "./format";
 
 // ---------- Capa ----------
 
@@ -44,16 +45,16 @@ export function GameCard(props: {
             onError={() => setStage((s) => s + 1)}
           />
         </Show>
-        <Show when={props.game.downloadProgress !== undefined}>
-          <div class="card-progress">
-            <div style={{ width: `${(props.game.downloadProgress ?? 0) * 100}%` }} />
+        <Show when={props.game.busy}>
+          <div class="card-progress" classList={{ indeterminate: gameStatus(props.game).pct === undefined }}>
+            <div style={{ width: `${gameStatus(props.game).pct ?? 30}%` }} />
           </div>
         </Show>
         <div class="card-badges">
           <Show when={props.game.source !== "steam"}>
             <span class={`badge src-${props.game.source}`}>{SOURCE_LABEL[props.game.source]}</span>
           </Show>
-          <Show when={!props.game.installed && props.game.downloadProgress === undefined}>
+          <Show when={!props.game.installed && !props.game.busy}>
             <span class="badge dl" title="Não instalado">↓</span>
           </Show>
         </div>
@@ -141,20 +142,28 @@ export function TrailerPlayer(props: { src: string; poster?: string; onClose: ()
   queueMicrotask(start);
   onCleanup(() => hls?.destroy());
 
+  // Portal: fica acima da barra de abas, fora do empilhamento da tela.
   return (
+    <Portal>
     <div class="trailer" data-nav-scope>
       <video ref={el} poster={props.poster} playsinline onEnded={props.onClose} />
       <button class="trailer-close" data-nav onClick={props.onClose} ref={(b) => queueMicrotask(() => b.focus())}>
         <Glyph b="B" /> Fechar trailer
       </button>
     </div>
+    </Portal>
   );
 }
 
 // ---------- Botões do controle ----------
 
+/** Botões no padrão do DualSense (PS5). As chaves seguem a posição Xbox/Gamepad API. */
+const PS: Record<string, [string, string]> = {
+  A: ["✕", "cross"], B: ["○", "circle"], X: ["□", "square"], Y: ["△", "triangle"],
+  LB: ["L1", "shoulder"], RB: ["R1", "shoulder"], "☰": ["OPTIONS", "pill"], "⧉": ["CREATE", "pill"],
+};
 export function Glyph(props: { b: "A" | "B" | "X" | "Y" | "LB" | "RB" | "☰" | "⧉" }) {
-  return <span class={`glyph g-${props.b.length > 1 ? props.b : props.b.charCodeAt(0)}`}>{props.b}</span>;
+  return <span class={`glyph ps-${PS[props.b][1]}`}>{PS[props.b][0]}</span>;
 }
 
 export function Hints(props: { items: [Parameters<typeof Glyph>[0]["b"], string][] }) {
@@ -191,7 +200,7 @@ export function Toasts() {
 
 export function Row(props: { id: string; title: string; children: JSX.Element; count?: number }) {
   return (
-    <section class="row" data-row>
+    <section class="row" data-row data-row-id={props.id}>
       <h2>
         {props.title}
         <Show when={props.count}>

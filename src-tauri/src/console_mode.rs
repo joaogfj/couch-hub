@@ -11,7 +11,8 @@ use sysinfo::{ProcessesToUpdate, System};
 
 const NO_WINDOW: u32 = 0x0800_0000;
 const DETACHED: u32 = 0x0000_0008;
-const HIGH_PERFORMANCE: &str = "8c5e7fda-e8bf-4a96-9a85-cf48e48b1b5e";
+/// GUID padrão do plano "Alto desempenho" (alias SCHEME_MIN do powercfg).
+const HIGH_PERFORMANCE: &str = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
 
 /// Nunca fechados, mesmo que alguém coloque na lista.
 const PROTECTED: &[&str] = &[
@@ -137,7 +138,7 @@ pub fn enter(cfg: &Settings) -> Report {
             .map(String::from);
         if guid.as_deref() != Some(HIGH_PERFORMANCE) {
             state.previous_power_scheme = guid;
-            run_hidden("powercfg", &["/setactive", HIGH_PERFORMANCE]);
+            run_hidden("powercfg", &["/setactive", "SCHEME_MIN"]);
         }
     }
 

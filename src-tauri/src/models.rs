@@ -15,7 +15,9 @@ pub struct Game {
     pub playtime_min: Option<u64>,
     /// App da Steam usado para capas/trailers (o próprio, ou achado pelo nome).
     pub steam_app_id: Option<u32>,
-    /// 0..1 enquanto a Steam baixa o jogo.
+    /// A loja está baixando ou atualizando o jogo agora.
+    pub busy: bool,
+    /// 0..1 quando a loja informa o progresso.
     pub download_progress: Option<f32>,
     /// URI de protocolo ou caminho de executável.
     pub launch: String,
@@ -35,6 +37,7 @@ impl Game {
             last_played: None,
             playtime_min: None,
             steam_app_id: None,
+            busy: false,
             download_progress: None,
             launch: String::new(),
             launch_dir: None,

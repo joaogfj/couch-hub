@@ -1,8 +1,8 @@
-import { createMemo, For, onMount, Show } from "solid-js";
+import { createEffect, createMemo, For, Show } from "solid-js";
 import type { Game } from "../api";
-import { downloading, featured, gameById, installed, loading, meta, notInstalled, push, recent, setFeatured } from "../store";
+import { downloading, featured, games, gameById, installed, loading, meta, notInstalled, push, recent, setFeatured } from "../store";
 import { GameCard, GameLogo, Row } from "../ui";
-import { lastPlayed, playtime, SOURCE_LABEL } from "../format";
+import { gameStatus, lastPlayed, playtime, SOURCE_LABEL } from "../format";
 import { focusFirst } from "../input";
 
 export default function Home() {
@@ -28,7 +28,17 @@ export default function Home() {
       .sort((a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0)),
   );
 
-  onMount(() => requestAnimationFrame(() => focusFirst(".row [data-nav]")));
+  // Abre já com o último jogo em destaque e focado, pronto para o controle.
+  createEffect(() => {
+    const first = recent()[0] ?? installedSorted()[0] ?? games[0];
+    if (!first) return;
+    if (!featured()) setFeatured(first.id);
+    requestAnimationFrame(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      focusFirst(`.row[data-row-id="${recent().length ? "recent" : "installed"}"] [data-nav]`);
+      if (document.activeElement === document.body) focusFirst(".row [data-nav]");
+    });
+  });
 
   const card = (rowId: string) => (g: Game) => (
     <GameCard
@@ -47,13 +57,7 @@ export default function Home() {
             <div class="hero-text fade-in">
               <GameLogo game={g} />
               <div class="hero-meta">
-                <span class={`pill ${g.installed ? "ok" : ""}`}>
-                  {g.downloadProgress !== undefined
-                    ? `Baixando ${Math.round(g.downloadProgress * 100)}%`
-                    : g.installed
-                      ? "Instalado"
-                      : "Não instalado"}
-                </span>
+                <span class={`pill ${gameStatus(g).kind}`}>{gameStatus(g).label}</span>
                 <span>{SOURCE_LABEL[g.source]}</span>
                 <Show when={playtime(g.playtimeMin)}>{(t) => <span>{t()}</span>}</Show>
                 <Show when={lastPlayed(g.lastPlayed)}>{(t) => <span>{t()}</span>}</Show>
@@ -69,7 +73,7 @@ export default function Home() {
       <div class="rows" data-scroll-y="row">
         <Show when={!loading() || recent().length} fallback={<div class="empty">Lendo sua biblioteca…</div>}>
           <Show when={downloading().length}>
-            <Row id="downloads" title="Baixando">
+            <Row id="downloads" title="Downloads e atualizações">
               <For each={downloading()}>{card("downloads")}</For>
             </Row>
           </Show>

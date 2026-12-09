@@ -1,8 +1,9 @@
 import { createSignal, For, onMount, Show } from "solid-js";
+import { Portal } from "solid-js/web";
 import { api } from "../api";
 import { gameById, meta, runningId, setFeatured, toast } from "../store";
 import { GameLogo, Glyph, TrailerPlayer } from "../ui";
-import { lastPlayed, playtime, size, SOURCE_LABEL, year } from "../format";
+import { gameStatus, lastPlayed, playtime, size, SOURCE_LABEL, year } from "../format";
 import { focusFirst } from "../input";
 
 export default function Details(props: { id: string }) {
@@ -23,6 +24,10 @@ export default function Details(props: { id: string }) {
   const play = async () => {
     const game = g();
     if (!game || busy()) return;
+    if (!game.installed && game.busy) {
+      toast(`${game.title} ainda está baixando na ${SOURCE_LABEL[game.source]}.`);
+      return;
+    }
     setBusy(true);
     try {
       if (game.installed) {
@@ -47,8 +52,8 @@ export default function Details(props: { id: string }) {
   const primaryLabel = () => {
     const game = g()!;
     if (runningId() === game.id) return "Rodando";
-    if (game.downloadProgress !== undefined) return `Baixando ${Math.round(game.downloadProgress * 100)}%`;
-    return game.installed ? "Jogar" : "Instalar";
+    if (game.installed) return "Jogar";
+    return game.busy ? gameStatus(game).label : "Instalar";
   };
 
   return (
@@ -58,7 +63,7 @@ export default function Details(props: { id: string }) {
           <div class="details-head" data-row>
             <GameLogo game={game()} class="big" />
             <div class="hero-meta">
-              <span class={`pill ${game().installed ? "ok" : ""}`}>{game().installed ? "Instalado" : "Não instalado"}</span>
+              <span class={`pill ${gameStatus(game()).kind}`}>{gameStatus(game()).label}</span>
               <span>{SOURCE_LABEL[game().source]}</span>
               <Show when={year(m()?.release)}>{(y) => <span>{y()}</span>}</Show>
               <Show when={m()?.developers.length}>
@@ -111,6 +116,7 @@ export default function Details(props: { id: string }) {
             />
           </Show>
           <Show when={shot()}>
+            <Portal>
             <div class="lightbox" data-nav-scope>
               <img src={shot()!} alt="" />
               <button
@@ -125,6 +131,7 @@ export default function Details(props: { id: string }) {
                 <Glyph b="B" /> Fechar
               </button>
             </div>
+            </Portal>
           </Show>
         </div>
       )}

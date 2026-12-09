@@ -117,6 +117,7 @@ async fn scan_library(app: AppHandle, state: State<'_, AppState>, online: bool) 
             .map(|mut g| {
                 g.installed = false;
                 g.download_progress = None;
+                g.busy = false;
                 g
             })
             .collect();

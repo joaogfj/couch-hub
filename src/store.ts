@@ -18,7 +18,7 @@ export const recent = createMemo(() =>
     .slice(0, 14),
 );
 export const installed = createMemo(() => games.filter((g) => g.installed));
-export const downloading = createMemo(() => games.filter((g) => g.downloadProgress !== undefined));
+export const downloading = createMemo(() => games.filter((g) => g.busy));
 export const notInstalled = createMemo(() => games.filter((g) => !g.installed));
 
 export const gameById = (id: string) => games.find((g) => g.id === id);

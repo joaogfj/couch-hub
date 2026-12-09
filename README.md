@@ -17,17 +17,17 @@ interface só, com capas, fundos animados e trailers, feita para controle e leve
 - **Sunshine**: botão em Ajustes cadastra a hub como app. No Moonlight ela abre direto no modo console,
   e ao encerrar a transmissão o Sunshine roda `couch-hub.exe --exit-console`, que desfaz o modo console.
 
-## Controles
+## Controles (DualSense)
 
 | Controle | Teclado | Ação |
 | --- | --- | --- |
 | D-pad / analógico | setas | Navegar |
-| A | Enter | Abrir / jogar |
-| B | Esc | Voltar (na tela inicial abre o menu) |
-| LB / RB | Q / E | Trocar de aba |
-| Y | Y | Ordenar a biblioteca |
-| Menu (☰) | F1 | Menu: modo console, atualizar, sair |
-| View (⧉) | Tab | Tela cheia / janela |
+| ✕ | Enter | Abrir / jogar |
+| ○ | Esc | Voltar (na tela inicial abre o menu) |
+| L1 / R1 | Q / E | Trocar de aba |
+| △ | Y | Ordenar a biblioteca |
+| Options | F1 | Menu: modo console, atualizar, sair |
+| Create | Tab | Tela cheia / janela |
 
 ## Desenvolvimento
 
@@ -40,11 +40,19 @@ pnpm console            # já abre no modo console
 pnpm tauri build        # instalador em src-tauri/target/release/bundle/nsis
 ```
 
+Instalar o build e cadastrar no Sunshine (rode no seu terminal, não no do Claude: o shell do app do Claude enxerga uma AppData isolada):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
+```
+
 Só a interface no navegador, com dados falsos (não precisa de Rust):
 
 ```powershell
 node src/dev/make-fixture.mjs   # gera src/dev/fixture.json com seus jogos da Steam
 pnpm dev                         # http://localhost:1420
 ```
+
+Ícone e capa do Sunshine: fontes em `design/` (VectorCraft).
 
 Dados do app ficam em `%APPDATA%\couch-hub` (ajustes, cache de biblioteca e de arte).

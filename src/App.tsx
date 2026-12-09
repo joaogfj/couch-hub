@@ -24,7 +24,8 @@ export default function App() {
   };
   const closeMenu = () => {
     setMenu(false);
-    if (lastFocus?.isConnected) focusEl(lastFocus);
+    if (lastFocus?.isConnected && lastFocus !== document.body) focusEl(lastFocus);
+    else requestAnimationFrame(() => focusFirst(".stage [data-nav]"));
   };
 
   onMount(async () => {
@@ -48,7 +49,7 @@ export default function App() {
         if (menu()) return closeMenu(), true;
         if (document.activeElement?.tagName === "INPUT") {
           (document.activeElement as HTMLElement).blur();
-          focusFirst(".settings [data-nav]");
+          focusFirst(".settings .btn, .settings .toggle");
           return true;
         }
         if (!pop()) {
