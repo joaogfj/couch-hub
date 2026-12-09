@@ -378,8 +378,9 @@ fn profile() -> Profile {
     }
 }
 
+// Precisa ser async: no Windows, janela criada em comando síncrono fica em branco (trava o WebView2).
 #[tauri::command]
-fn connect_steam(app: AppHandle) -> Res<()> {
+async fn connect_steam(app: AppHandle) -> Res<()> {
     accounts::open_steam_login(&app).map_err(err)
 }
 
