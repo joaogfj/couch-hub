@@ -75,4 +75,49 @@ pub struct Meta {
     /// Tipo na loja da Steam (0 = jogo; DLC, trilha sonora etc. são outros).
     #[serde(default)]
     pub kind: Option<u32>,
+    /// Versão do formato; entradas antigas do cache são buscadas de novo.
+    #[serde(default)]
+    pub version: u32,
+    /// Principais tags da loja (gêneros), já em PT-BR.
+    #[serde(default)]
+    pub genres: Vec<String>,
+    /// "full", "partial" ou "none" (ausente = a loja não informa).
+    #[serde(default)]
+    pub controller: Option<String>,
+    /// Compatível com DualShock/DualSense.
+    #[serde(default)]
+    pub playstation: bool,
+    /// Steam Deck: "verified", "playable" ou "unsupported".
+    #[serde(default)]
+    pub deck: Option<String>,
+    /// Modos de jogo: "single", "local-coop", "split-screen", "online-coop", ...
+    #[serde(default)]
+    pub players: Vec<String>,
+    #[serde(default)]
+    pub reviews: Option<Reviews>,
+    /// Classificação indicativa do Brasil ("L", "10", "12", "14", "16", "18").
+    #[serde(default)]
+    pub age_rating: Option<String>,
+    #[serde(default)]
+    pub age_descriptors: Vec<String>,
+    /// Suporte a português do Brasil (ausente = a loja não informa idiomas).
+    #[serde(default)]
+    pub ptbr: Option<LangSupport>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Reviews {
+    /// Ex.: "Muito positivas".
+    pub label: String,
+    pub percent: u32,
+    pub count: u64,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LangSupport {
+    pub interface: bool,
+    pub audio: bool,
+    pub subtitles: bool,
 }

@@ -1,0 +1,127 @@
+{
+ "response": {
+  "version_hash": "2780651476",
+  "tags": [
+   {
+    "tagid": 19,
+    "name": "Ação"
+   },
+   {
+    "tagid": 122,
+    "name": "RPG"
+   },
+   {
+    "tagid": 492,
+    "name": "Indie"
+   },
+   {
+    "tagid": 597,
+    "name": "Casual"
+   },
+   {
+    "tagid": 1646,
+    "name": "Hack and Slash"
+   },
+   {
+    "tagid": 1663,
+    "name": "Tiro em Primeira Pessoa (FPS)"
+   },
+   {
+    "tagid": 1685,
+    "name": "Cooperativo"
+   },
+   {
+    "tagid": 1708,
+    "name": "Tático"
+   },
+   {
+    "tagid": 1716,
+    "name": "Roguelike"
+   },
+   {
+    "tagid": 1720,
+    "name": "Explorador de Calabouços"
+   },
+   {
+    "tagid": 1742,
+    "name": "Boa Trama"
+   },
+   {
+    "tagid": 1756,
+    "name": "Trilha Sonora Boa"
+   },
+   {
+    "tagid": 1774,
+    "name": "Tiro"
+   },
+   {
+    "tagid": 1775,
+    "name": "Jogador x Jogador (PvP)"
+   },
+   {
+    "tagid": 3839,
+    "name": "Primeira Pessoa"
+   },
+   {
+    "tagid": 3841,
+    "name": "Cooperativo Local"
+   },
+   {
+    "tagid": 3843,
+    "name": "Cooperativo On-line"
+   },
+   {
+    "tagid": 3859,
+    "name": "Multijogador"
+   },
+   {
+    "tagid": 3878,
+    "name": "Competitivo"
+   },
+   {
+    "tagid": 3920,
+    "name": "Culinária"
+   },
+   {
+    "tagid": 3959,
+    "name": "Roguelite"
+   },
+   {
+    "tagid": 4136,
+    "name": "Engraçado"
+   },
+   {
+    "tagid": 4182,
+    "name": "Um Jogador"
+   },
+   {
+    "tagid": 4840,
+    "name": "Local para 4 Jogadores"
+   },
+   {
+    "tagid": 5055,
+    "name": "eSports"
+   },
+   {
+    "tagid": 5350,
+    "name": "Para Toda a Família"
+   },
+   {
+    "tagid": 5711,
+    "name": "Baseado em Equipes"
+   },
+   {
+    "tagid": 7368,
+    "name": "Multijogador Local"
+   },
+   {
+    "tagid": 16094,
+    "name": "Mitologia"
+   },
+   {
+    "tagid": 42804,
+    "name": "Roguelike de Ação"
+   }
+  ]
+ }
+}

@@ -61,7 +61,29 @@ export interface Meta {
   trailer?: string;
   trailerPoster?: string;
   screenshots: string[];
+  genres?: string[];
+  controller?: "full" | "partial" | "none";
+  playstation?: boolean;
+  deck?: "verified" | "playable" | "unsupported";
+  players?: PlayerMode[];
+  reviews?: { label: string; percent: number; count: number };
+  ageRating?: string;
+  ageDescriptors?: string[];
+  ptbr?: { interface: boolean; audio: boolean; subtitles: boolean };
 }
+
+export type PlayerMode =
+  | "single"
+  | "local-coop"
+  | "split-screen"
+  | "local-pvp"
+  | "online-coop"
+  | "online-pvp"
+  | "lan"
+  | "mmo"
+  | "coop"
+  | "multi"
+  | "remote-play-together";
 
 export interface KillEntry {
   process: string;

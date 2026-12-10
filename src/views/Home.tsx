@@ -12,6 +12,7 @@ type LibrarySort = Settings["homeLibrarySort"];
 export const INSTALLED_SORTS: InstalledSort[] = ["recent", "playtime", "alpha", "size"];
 export const LIBRARY_SORTS: LibrarySort[] = ["recent", "playtime", "alpha"];
 const next = <T,>(list: T[], cur: T) => list[(list.indexOf(cur) + 1) % list.length];
+import { HeroFacts } from "./GameFacts";
 
 export default function Home() {
   const focusedGame = () => {
@@ -84,6 +85,7 @@ export default function Home() {
                 <span>{SOURCE_LABEL[g.source]}{g.shared ? " · Família" : ""}</span>
                 <Show when={playtime(g.playtimeMin)}>{(t) => <span>{t()}</span>}</Show>
                 <Show when={lastPlayed(g.lastPlayed)}>{(t) => <span>{t()}</span>}</Show>
+                <HeroFacts meta={m()} />
               </div>
               <Show when={m()?.description}>
                 <p class="hero-desc">{m()!.description}</p>

@@ -571,8 +571,7 @@ h1, h2 { font-weight: 650; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* =====================================================================
-   Aparência, botões Xbox, fileiras da tela inicial e controles de Ajustes
+/* ==============================================================   Aparência, botões Xbox, fileiras da tela inicial e controles de Ajustes
    (--blue e --font vêm de Ajustes > Aparência; ver src/appearance.ts)
    ===================================================================== */
 
@@ -650,3 +649,71 @@ html { font-family: var(--font, "Segoe UI Variable Display", "Segoe UI", system-
 .photo-pick { display: flex; align-items: center; gap: 1rem; }
 .photo-pick .avatar { width: 3.6rem; height: 3.6rem; }
 .name-field { max-width: 24rem; }
+=======
+/* ---------- Informações do jogo (gêneros, controle, modos, avaliações) ---------- */
+
+.icon { width: 1.4rem; height: 1.4rem; flex: none; }
+.genre-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.genre-tag {
+  padding: 0.25rem 0.85rem;
+  border-radius: 99rem;
+  border: 0.08rem solid rgba(244, 241, 234, 0.22);
+  color: rgba(244, 241, 234, 0.85);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.facts { display: grid; gap: 1rem; margin-top: 0.5rem; }
+.players { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.player-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.95rem 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgba(244, 241, 234, 0.08);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.player-mode .icon { width: 1.25rem; height: 1.25rem; color: var(--muted); }
+.player-mode.couch { background: rgba(255, 162, 69, 0.16); color: var(--accent); }
+.player-mode.couch .icon { color: var(--accent); }
+.fact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.75rem; }
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.6rem;
+  background: rgba(244, 241, 234, 0.06);
+  border: 0.08rem solid var(--faint);
+}
+.fact > .icon { width: 2rem; height: 2rem; color: var(--muted); }
+.fact > div { display: grid; gap: 0.15rem; min-width: 0; }
+.fact b { font-size: 1.05rem; font-weight: 650; }
+.fact span { font-size: 0.9rem; color: var(--muted); line-height: 1.35; }
+.fact.ok > .icon { color: var(--ok); }
+.fact.warn > .icon { color: var(--accent); }
+.fact.bad { background: rgba(255, 106, 61, 0.12); border-color: rgba(255, 106, 61, 0.45); }
+.fact.bad > .icon, .fact.bad b { color: var(--accent-2); }
+.fact .age-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.35rem;
+  background: #555;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.fact .age-l { background: #0c9447; }
+.fact .age-10 { background: #0f7dc2; }
+.fact .age-12 { background: #f8c411; color: #111; }
+.fact .age-14 { background: #e67824; }
+.fact .age-16 { background: #db2827; }
+.fact .age-18 { background: #1d1815; box-shadow: inset 0 0 0 0.08rem rgba(255, 255, 255, 0.35); }
+.hero-pad { display: inline-flex; align-items: center; gap: 0.35rem; }
+.hero-pad .icon { width: 1.35rem; height: 1.35rem; }
+.hero-pad.full { color: var(--ok); }
+.hero-pad.none { color: var(--accent-2); font-weight: 600; }
