@@ -16,8 +16,10 @@ interface só, com capas, fundos animados e trailers, feita para controle e leve
   cada disco e os jogos instalados do maior para o menor. Com mais de um disco/biblioteca, a hub
   pergunta onde instalar antes de abrir a janela da loja.
 - **Modo console**: tela cheia, e fecha tudo que come RAM em segundo plano (Discord, navegadores,
-  Spotify, Docker, Wallpaper Engine…), desliga o WSL e põe o Windows em alto desempenho. A lista é
-  configurável em Ajustes. Steam, Sunshine e processos do Windows nunca são fechados.
+  Spotify, Docker, Wallpaper Engine…), desliga o WSL e põe o Windows em alto desempenho. Em Ajustes dá
+  para adicionar qualquer app (escolhendo entre os abertos agora ou procurando o .exe), renomear, ver
+  quanta RAM cada um usa e escolher programas para abrir ao entrar e ao sair (remapeador de controle,
+  por exemplo). Steam, Sunshine e processos do Windows nunca são fechados.
 - **Sunshine**: botão em Ajustes cadastra a hub como app. No Moonlight ela abre direto no modo console,
   e ao encerrar a transmissão o Sunshine roda `couch-hub.exe --exit-console`, que desfaz o modo console.
 

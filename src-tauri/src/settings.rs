@@ -18,6 +18,37 @@ pub struct KillEntry {
     pub process: String,
     pub label: String,
     pub enabled: bool,
+    /// Caminho do .exe, quando o app foi escolhido pelo usuário. Separa apps
+    /// diferentes com o mesmo nome de processo (ex.: dois "python").
+    #[serde(default)]
+    pub exe: Option<String>,
+    /// Adicionado pelo usuário (os padrões só podem ser desligados, não removidos).
+    #[serde(default)]
+    pub custom: bool,
+    /// Reabrir ao sair do modo console (se "Reabrir o que estava aberto" estiver ligado).
+    #[serde(default = "yes")]
+    pub reopen: bool,
+}
+
+/// Programa aberto ao entrar ou ao sair do modo console.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LaunchEntry {
+    pub label: String,
+    /// .exe, .bat, .cmd ou atalho (.lnk).
+    pub path: String,
+    /// Argumentos, passados como estão (ex.: "--minimized").
+    #[serde(default)]
+    pub args: String,
+    #[serde(default = "yes")]
+    pub enabled: bool,
+    /// Só na lista "ao entrar": fecha o programa quando o modo console termina.
+    #[serde(default)]
+    pub close_on_exit: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -26,6 +57,10 @@ pub struct Settings {
     pub steam_api_key: String,
     pub steam_id: String,
     pub kill_list: Vec<KillEntry>,
+    /// Abertos ao entrar no modo console (remapeador do controle, overlay…).
+    pub launch_on_enter: Vec<LaunchEntry>,
+    /// Abertos ao sair do modo console.
+    pub launch_on_exit: Vec<LaunchEntry>,
     pub shutdown_wsl: bool,
     pub high_performance_power: bool,
     /// Reabrir ao sair do modo console o que estava aberto antes.
@@ -62,7 +97,7 @@ pub struct Settings {
 }
 
 fn k(process: &str, label: &str, enabled: bool) -> KillEntry {
-    KillEntry { process: process.into(), label: label.into(), enabled }
+    KillEntry { process: process.into(), label: label.into(), enabled, exe: None, custom: false, reopen: true }
 }
 
 impl Default for Settings {
@@ -90,6 +125,8 @@ impl Default for Settings {
                 k("OneDrive", "OneDrive", true),
                 k("EpicGamesLauncher", "Epic Games Launcher", false),
             ],
+            launch_on_enter: Vec::new(),
+            launch_on_exit: Vec::new(),
             shutdown_wsl: true,
             high_performance_power: true,
             reopen_on_exit: true,
@@ -131,4 +168,23 @@ pub fn load() -> Settings {
 pub fn save(s: &Settings) -> anyhow::Result<()> {
     std::fs::write(path(), serde_json::to_string_pretty(s)?)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn carrega_ajustes_antigos() {
+        // settings.json de versões anteriores: sem exe/custom/reopen nem listas de abrir.
+        let old = r#"{ "killList": [{ "process": "Discord", "label": "Discord", "enabled": false }], "shutdownWsl": false }"#;
+        let s: Settings = serde_json::from_str(old).unwrap();
+        let k = &s.kill_list[0];
+        assert!(!k.enabled && !k.custom && k.reopen && k.exe.is_none());
+        assert!(s.launch_on_enter.is_empty() && s.launch_on_exit.is_empty());
+        assert!(!s.shutdown_wsl);
+
+        let l: LaunchEntry = serde_json::from_str(r#"{ "label": "DS4", "path": "C:\\ds4.exe" }"#).unwrap();
+        assert!(l.enabled && !l.close_on_exit && l.args.is_empty());
+    }
 }
