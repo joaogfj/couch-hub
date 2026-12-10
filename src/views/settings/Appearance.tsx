@@ -1,12 +1,15 @@
 // Aparência: cor principal, fonte, relógio, botões do controle, foto de perfil, animação de abertura.
-import { For, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import { myAvatar, profile, settings, toast, updateSettings as update } from "../../store";
 import { padKind } from "../../input";
-import { ACCENTS, FONTS, fontFamily, squareAvatar } from "../../appearance";
+import { ACCENTS, applyAppearance, FONTS, fontFamily, squareAvatar } from "../../appearance";
+import ColorPicker from "./ColorPicker";
 import { Option, Segmented } from "./controls";
 
 export default function Appearance() {
   const s = () => settings()!;
+  const isCustom = () => !ACCENTS.some((a) => a.color === s().accentColor.toLowerCase());
+  const [picking, setPicking] = createSignal(false);
   let fileInput!: HTMLInputElement;
   let photoBtn!: HTMLButtonElement;
 
@@ -44,12 +47,34 @@ export default function Appearance() {
                 title={a.label}
                 style={{ "--swatch": a.color }}
                 data-nav
-                onClick={() => update({ accentColor: a.color })}
+                onClick={() => { setPicking(false); update({ accentColor: a.color }); }}
               />
             )}
           </For>
+          <button
+            class="swatch custom"
+            classList={{ active: isCustom(), open: picking() }}
+            role="radio"
+            aria-checked={isCustom()}
+            aria-label="Cor personalizada"
+            title="Cor personalizada"
+            style={{ "--swatch": isCustom() ? s().accentColor : "transparent" }}
+            data-nav
+            onClick={() => setPicking(!picking())}
+          >
+            <span class="icon">+</span>
+          </button>
         </div>
       </Option>
+      <Show when={picking()}>
+        <Option label="Cor personalizada" hint="←/→ ajustam a barra; ou digite o código (#ff3d6e)">
+          <ColorPicker
+            value={s().accentColor}
+            onPreview={(c) => applyAppearance({ ...s(), accentColor: c })}
+            onCommit={(c) => c !== s().accentColor && update({ accentColor: c })}
+          />
+        </Option>
+      </Show>
 
       <Option label="Fonte">
         <Segmented

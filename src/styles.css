@@ -636,6 +636,48 @@ html { font-family: var(--font, "Segoe UI Variable Display", "Segoe UI", system-
 .swatch.active { box-shadow: 0 0 0 0.2rem var(--bg), 0 0 0 0.36rem var(--swatch); }
 .swatch:focus { transform: scale(1.18); box-shadow: 0 0 0 0.2rem var(--bg), 0 0 0 0.36rem var(--fg); }
 
+/* Cor personalizada: anel com o arco-íris; preenchido com a cor quando ela está em uso. */
+.swatch.custom {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, var(--swatch) 0 58%, transparent 60%),
+    conic-gradient(#f44, #fd4, #4e6, #4de, #46f, #d4f, #f44);
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-shadow: 0 0 0.3rem rgba(0, 0, 0, 0.6);
+}
+.swatch.custom.active .icon { display: none; }
+.swatch.custom.active { box-shadow: 0 0 0 0.2rem var(--bg), 0 0 0 0.36rem var(--fg); }
+.color-picker { display: flex; gap: 1.6rem; align-items: center; }
+.cp-sliders { display: flex; flex-direction: column; gap: 0.8rem; width: 26rem; max-width: 100%; }
+.cp-row small { display: block; color: var(--muted); margin-bottom: 0.3rem; }
+.cp-slider {
+  position: relative;
+  height: 1.1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: inset 0 0 0 0.1rem rgba(255, 255, 255, 0.12);
+  transition: box-shadow 0.15s;
+}
+.cp-slider:focus { outline: none; box-shadow: 0 0 0 0.15rem var(--fg); }
+.cp-knob {
+  position: absolute;
+  top: 50%;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 0.2rem #fff, 0 0.2rem 0.6rem rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s var(--ease);
+}
+.cp-slider:focus .cp-knob { transform: translate(-50%, -50%) scale(1.2); }
+.cp-side { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+.cp-preview { width: 4.4rem; height: 4.4rem; border-radius: 1rem; box-shadow: inset 0 0 0 0.12rem rgba(255, 255, 255, 0.18); }
+.cp-hex input { width: 7.5rem; text-align: center; font-family: ui-monospace, Consolas, monospace; text-transform: lowercase; }
+
 /* Foto de perfil e nome. */
 .photo-pick { display: flex; align-items: center; gap: 1rem; }
 .photo-pick .avatar { width: 3.6rem; height: 3.6rem; }
