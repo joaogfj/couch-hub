@@ -1,7 +1,8 @@
-import { createSignal, For, onMount, Show } from "solid-js";
-import { api } from "../api";
-import { gameById, meta, runningId, setFeatured, toast } from "../store";
+import { createEffect, createSignal, For, onMount, Show } from "solid-js";
+import { api, type InstallTarget, type UninstallMode } from "../api";
+import { gameById, meta, pop, runningId, setFeatured, toast } from "../store";
 import { GameLogo, Glyph, TrailerPlayer } from "../ui";
+import { ConfirmDialog, InstallPicker } from "../dialogs";
 import { lastPlayed, playtime, size, SOURCE_LABEL, year } from "../format";
 import { focusFirst } from "../input";
 
@@ -20,6 +21,35 @@ export default function Details(props: { id: string }) {
     requestAnimationFrame(() => focusFirst(".actions [data-nav]"));
   });
 
+  const [picker, setPicker] = createSignal<InstallTarget[] | null>(null);
+  const [confirm, setConfirm] = createSignal(false);
+  const refocus = () => requestAnimationFrame(() => focusFirst(".actions [data-nav]"));
+
+  // Se o jogo sumir da biblioteca (desinstalado sem conta da Steam ligada), volta.
+  let seen = false;
+  createEffect(() => {
+    if (g()) seen = true;
+    else if (seen) pop();
+  });
+
+  const install = async (target?: InstallTarget) => {
+    const game = g();
+    if (!game) return;
+    await api.install(game.id);
+    const store = SOURCE_LABEL[game.source];
+    const where = target
+      ? game.source === "steam"
+        ? ` e escolha a biblioteca ${target.path}`
+        : ` e escolha uma pasta no disco ${target.letter}`
+      : "";
+    toast(
+      game.source === "steam"
+        ? `Confirme a instalação na janela da Steam${where}. A Couch Hub volta sozinha quando o download começar.`
+        : `Confirme a instalação na ${store}${where}.`,
+      8000,
+    );
+  };
+
   const play = async () => {
     const game = g();
     if (!game || busy()) return;
@@ -29,18 +59,45 @@ export default function Details(props: { id: string }) {
         await api.launch(game.id);
         toast(`Abrindo ${game.title}…`);
       } else {
-        await api.install(game.id);
-        toast(
-          game.source === "steam"
-            ? "Confirme a instalação na janela da Steam. A Couch Hub volta sozinha quando o download começar."
-            : `Confirme a instalação na ${SOURCE_LABEL[game.source]}.`,
-          7000,
-        );
+        // Com mais de um disco/biblioteca, pergunta onde antes de abrir a loja.
+        const targets =
+          game.downloadProgress === undefined ? await api.installTargets(game.source).catch(() => []) : [];
+        if (targets.length > 1) setPicker(targets);
+        else await install();
       }
     } catch (e) {
       toast(String(e));
     } finally {
       setTimeout(() => setBusy(false), 3000);
+    }
+  };
+
+  const pick = async (t: InstallTarget) => {
+    setPicker(null);
+    refocus();
+    try {
+      await install(t);
+    } catch (e) {
+      toast(String(e));
+    }
+  };
+
+  const uninstall = async () => {
+    const game = g();
+    setConfirm(false);
+    refocus();
+    if (!game) return;
+    try {
+      const mode = await api.uninstall(game.id);
+      const msg: Record<UninstallMode, string> = {
+        steam: "Confirme na janela da Steam. A biblioteca atualiza sozinha quando terminar.",
+        uninstaller: `Desinstalando ${game.title}… Se o Windows pedir permissão, confirme.`,
+        epic: "A Epic não deixa desinstalar por fora: na biblioteca dela, abra ⋯ no jogo e escolha Desinstalar.",
+        galaxy: "Desinstalador não encontrado: no GOG Galaxy, abra o jogo e use Gerenciar instalação › Desinstalar.",
+      };
+      toast(msg[mode], 9000);
+    } catch (e) {
+      toast(String(e));
     }
   };
 
@@ -72,6 +129,11 @@ export default function Details(props: { id: string }) {
               <Show when={m()?.trailer}>
                 <button class="btn" data-nav onClick={() => setTrailer(true)}>
                   ▶ Trailer
+                </button>
+              </Show>
+              <Show when={game().installed && game().downloadProgress === undefined && runningId() !== game().id}>
+                <button class="btn subtle" data-nav onClick={() => setConfirm(true)}>
+                  Desinstalar
                 </button>
               </Show>
             </div>
@@ -125,6 +187,41 @@ export default function Details(props: { id: string }) {
                 <Glyph b="B" /> Fechar
               </button>
             </div>
+          </Show>
+          <Show when={picker()}>
+            {(targets) => (
+              <InstallPicker
+                source={game().source}
+                targets={targets()}
+                onPick={pick}
+                onAddFolder={
+                  game().source === "steam"
+                    ? () => {
+                        setPicker(null);
+                        refocus();
+                        api.openSteamStorage().catch((e) => toast(String(e)));
+                        toast("Em Armazenamento, use o menu do disco para adicionar uma pasta. Depois é só instalar de novo.", 8000);
+                      }
+                    : undefined
+                }
+                onCancel={() => {
+                  setPicker(null);
+                  refocus();
+                }}
+              />
+            )}
+          </Show>
+          <Show when={confirm()}>
+            <ConfirmDialog
+              title={`Desinstalar ${game().title}?`}
+              text={`${size(game().sizeBytes) ? `Libera ${size(game().sizeBytes)}. ` : ""}Os arquivos do jogo serão apagados do disco.`}
+              confirmLabel="Desinstalar"
+              onConfirm={uninstall}
+              onCancel={() => {
+                setConfirm(false);
+                refocus();
+              }}
+            />
           </Show>
         </div>
       )}

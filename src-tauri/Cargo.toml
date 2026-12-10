@@ -25,6 +25,7 @@ winreg = "0.52"
 base64 = "0.22"
 dirs = "6"
 anyhow = "1"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]
 codegen-units = 1

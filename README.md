@@ -11,6 +11,10 @@ interface só, com capas, fundos animados e trailers, feita para controle e leve
 - **Arte e trailers** da loja da Steam (jogos da Epic/GOG são casados pelo nome).
 - **Jogar / instalar** pelo próprio launcher de cada loja. A hub some enquanto o jogo roda e volta
   quando ele fecha.
+- **Desinstalar e armazenamento**: desinstala pelos detalhes do jogo (Steam pela própria janela, GOG
+  pelo desinstalador do jogo, Epic abrindo a biblioteca dela). A aba Armazenamento mostra o espaço de
+  cada disco e os jogos instalados do maior para o menor. Com mais de um disco/biblioteca, a hub
+  pergunta onde instalar antes de abrir a janela da loja.
 - **Modo console**: tela cheia, e fecha tudo que come RAM em segundo plano (Discord, navegadores,
   Spotify, Docker, Wallpaper Engine…), desliga o WSL e põe o Windows em alto desempenho. A lista é
   configurável em Ajustes. Steam, Sunshine e processos do Windows nunca são fechados.

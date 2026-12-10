@@ -71,6 +71,22 @@ export interface ConsoleReport {
   wslStopped: boolean;
 }
 
+export interface Drive {
+  /** "C:" */
+  letter: string;
+  label: string;
+  total: number;
+  free: number;
+}
+
+/** Onde dá para instalar: biblioteca da Steam ou disco (Epic/GOG). */
+export interface InstallTarget extends Drive {
+  path: string;
+}
+
+/** Como a desinstalação foi entregue (para explicar o próximo passo). */
+export type UninstallMode = "steam" | "uninstaller" | "epic" | "galaxy";
+
 export const api = {
   cachedLibrary: () => invoke<Game[]>("cached_library"),
   scanLibrary: (online: boolean) => invoke<Game[]>("scan_library", { online }),
@@ -86,6 +102,11 @@ export const api = {
   getSettings: () => invoke<Settings>("get_settings"),
   saveSettings: (value: Settings) => invoke<void>("save_settings", { value }),
   registerSunshine: () => invoke<void>("register_sunshine"),
+  uninstall: (id: string) => invoke<UninstallMode>("uninstall_game", { id }),
+  drives: () => invoke<Drive[]>("storage_drives"),
+  folderSizes: (items: { id: string; dir: string }[]) => invoke<Record<string, number>>("folder_sizes", { items }),
+  installTargets: (source: Source) => invoke<InstallTarget[]>("install_targets", { source }),
+  openSteamStorage: () => invoke<void>("open_steam_storage"),
 };
 
 export const on = <T>(event: string, fn: (payload: T) => void) =>
