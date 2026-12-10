@@ -9,6 +9,7 @@ import Home from "./views/Home";
 import Library from "./views/Library";
 import Details from "./views/Details";
 import Settings from "./views/Settings";
+import Splash from "./Splash";
 
 const TAB_LABEL = { home: "Início", library: "Biblioteca", settings: "Ajustes" } as const;
 
@@ -183,6 +184,7 @@ export default function App() {
         </div>
       </Show>
       <Toasts />
+      <Splash />
     </div>
   );
 }

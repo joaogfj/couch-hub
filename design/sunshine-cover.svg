@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <!-- Capa do app no Moonlight (src-tauri/icons/sunshine-cover.png). Mesma marca de design/icon.svg. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1222"/>
+      <stop offset="1" stop-color="#040508"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="300" cy="320" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2f7dff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#2f7dff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#glow)"/>
+  <!-- marca: 1024 → 300px, centrada em (300, 320) -->
+  <g transform="translate(150 170) scale(0.29296875)">
+    <rect x="48" y="48" width="928" height="928" rx="232" fill="#2f7dff"/>
+    <g fill="#ffffff">
+      <path fill-rule="evenodd" d="M368 280h288a72 72 0 0 1 72 72v144a20 20 0 0 1-20 20H316a20 20 0 0 1-20-20V352a72 72 0 0 1 72-72Z M475 334v128l112-64Z"/>
+      <rect x="296" y="544" width="432" height="168" rx="40"/>
+      <rect x="140" y="424" width="128" height="320" rx="64"/>
+      <rect x="756" y="424" width="128" height="320" rx="64"/>
+    </g>
+  </g>
+  <text x="300" y="590" text-anchor="middle" fill="#f3f5f9" font-family="Segoe UI, sans-serif" font-weight="700" font-size="64" letter-spacing="1">Couch Hub</text>
+  <text x="300" y="640" text-anchor="middle" fill="#5b9bff" font-family="Segoe UI, sans-serif" font-weight="600" font-size="22" letter-spacing="6">MODO CONSOLE</text>
+</svg>

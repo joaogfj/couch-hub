@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Couch Hub: sofá chapado em quatro formas geométricas sobre o azul da marca.
+       Vãos largos entre as peças, para continuar legível em 16px.
+       A mesma marca (sem o fundo) é usada na animação de abertura (src/Splash.tsx). -->
+  <rect x="48" y="48" width="928" height="928" rx="232" fill="#2f7dff"/>
+  <g fill="#ffffff">
+    <!-- encosto, com o "play" vazado -->
+    <path fill-rule="evenodd" d="M368 280h288a72 72 0 0 1 72 72v144a20 20 0 0 1-20 20H316a20 20 0 0 1-20-20V352a72 72 0 0 1 72-72Z M475 334v128l112-64Z"/>
+    <!-- assento -->
+    <rect x="296" y="544" width="432" height="168" rx="40"/>
+    <!-- braços -->
+    <rect x="140" y="424" width="128" height="320" rx="64"/>
+    <rect x="756" y="424" width="128" height="320" rx="64"/>
+  </g>
+</svg>

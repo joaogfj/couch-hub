@@ -151,6 +151,22 @@ function BackdropVideo(props: { hls?: string; mp4?: string; onFail: () => void }
   );
 }
 
+/**
+ * Fundo neutro da abertura (nenhum jogo em destaque): manchas de luz na cor principal
+ * que derivam devagar. Só transform/opacity; para quando a janela some ou um jogo ocupa o fundo.
+ */
+function Ambient(props: { on: boolean }) {
+  return (
+    <div class="ambient" classList={{ on: props.on, paused: !props.on || !pageVisible() }}>
+      <div class="ambient-blob b1" />
+      <div class="ambient-blob b2" />
+      <div class="ambient-blob b3" />
+      <div class="ambient-wave w1" />
+      <div class="ambient-wave w2" />
+    </div>
+  );
+}
+
 export function Backdrop() {
   const m = (): Meta | undefined => {
     const id = featured();
@@ -184,6 +200,7 @@ export function Backdrop() {
 
   return (
     <div class="backdrop" aria-hidden="true">
+      <Ambient on={!featured()} />
       <For each={layers()}>{(l) => <img class="backdrop-img" src={l.src} alt="" decoding="async" />}</For>
       <Show when={!trailerOpen() && pageVisible() && video()} keyed>
         {(v) => <BackdropVideo hls={v.hls} mp4={v.mp4} onFail={() => setVideo(undefined)} />}
@@ -373,20 +390,61 @@ export function Row(props: { id: string; title: string; children: JSX.Element; c
   );
 }
 
-/** Logo do jogo; se não existir, o nome em tipografia grande. */
+// Alguns "logos" da Steam são uma imagem quadrada com fundo branco, não um logotipo
+// recortado. Olha os cantos num canvas pequeno: se forem opacos, usa o nome em texto.
+const logoVerdict = new Map<string, boolean>(); // url → é um logo recortado (fundo transparente)
+function isCutoutLogo(img: HTMLImageElement): boolean {
+  const cached = logoVerdict.get(img.src);
+  if (cached !== undefined) return cached;
+  let ok = true;
+  try {
+    const w = 48;
+    const h = Math.max(8, Math.round((w * img.naturalHeight) / Math.max(1, img.naturalWidth)));
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d", { willReadFrequently: true })!;
+    ctx.drawImage(img, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    const alpha = (x: number, y: number) => d[(y * w + x) * 4 + 3];
+    // Moldura de 2px: se quase toda for opaca, a imagem é um bloco (com fundo).
+    let opaque = 0;
+    let total = 0;
+    for (let x = 0; x < w; x++) for (const y of [0, 1, h - 2, h - 1]) { total++; if (alpha(x, y) > 220) opaque++; }
+    for (let y = 2; y < h - 2; y++) for (const x of [0, 1, w - 2, w - 1]) { total++; if (alpha(x, y) > 220) opaque++; }
+    ok = opaque / total < 0.6;
+  } catch {
+    /* sem CORS (canvas "sujo"): mostra o logo assim mesmo */
+  }
+  logoVerdict.set(img.src, ok);
+  return ok;
+}
+
+/** Logo do jogo sem moldura; se não existir ou não for recortado, o nome em tipografia grande. */
 export function GameLogo(props: { game: Game; class?: string }) {
   const m = () => (props.game.steamAppId ? meta[props.game.steamAppId] : undefined);
-  const [failed, setFailed] = createSignal(false);
+  // pending: carregando/avaliando (invisível) · ok: logo · text: nome em texto
+  const [state, setState] = createSignal<"pending" | "ok" | "text">("pending");
   createEffect(() => {
-    m();
-    setFailed(false);
+    const url = m()?.logo;
+    const known = url ? logoVerdict.get(url) : undefined;
+    setState(!url || known === false ? "text" : known ? "ok" : "pending");
   });
   return (
     <Show
-      when={m()?.logo && !failed()}
+      when={m()?.logo && state() !== "text"}
       fallback={<h1 class={`logo-text ${props.class ?? ""}`}>{props.game.title}</h1>}
     >
-      <img class={`logo-img ${props.class ?? ""}`} src={m()!.logo} alt={props.game.title} onError={() => setFailed(true)} />
+      <img
+        class={`logo-img ${props.class ?? ""}`}
+        classList={{ pending: state() === "pending" }}
+        src={m()!.logo}
+        alt={props.game.title}
+        crossOrigin="anonymous"
+        decoding="async"
+        onLoad={(e) => setState(isCutoutLogo(e.currentTarget) ? "ok" : "text")}
+        onError={() => setState("text")}
+      />
     </Show>
   );
 }
