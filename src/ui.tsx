@@ -2,9 +2,9 @@ import { createEffect, createSignal, For, onCleanup, Show, type JSX } from "soli
 import { siEpicgames, siSteam } from "simple-icons";
 import { mdiAccountGroup } from "@mdi/js";
 import { Portal } from "solid-js/web";
-import { onAction } from "./input";
+import { onAction, padKind, type PadKind } from "./input";
 import type { Game, Meta } from "./api";
-import { meta, featured, gameById, toasts } from "./store";
+import { meta, featured, gameById, toasts, settings } from "./store";
 import { gameStatus, SOURCE_LABEL } from "./format";
 
 // ---------- Capa ----------
@@ -237,21 +237,45 @@ const SHAPE: Record<string, () => JSX.Element> = {
 };
 const CLASS: Record<string, string> = { A: "cross", B: "circle", X: "square", Y: "triangle" };
 const LABEL: Record<string, string> = { LB: "L1", RB: "R1", "☰": "OPTIONS", "⧉": "CREATE" };
+
+/** Estilo dos ícones: o escolhido em Ajustes ou, no "Automático", o do controle em uso. */
+export const buttonStyle = (): PadKind => {
+  const s = settings()?.buttonStyle;
+  return s === "playstation" || s === "xbox" ? s : (padKind() ?? "playstation");
+};
+
 export function Glyph(props: { b: "A" | "B" | "X" | "Y" | "LB" | "RB" | "☰" | "⧉" }) {
-  const shape = SHAPE[props.b];
-  if (shape) {
-    return (
-      <span class={`glyph ps-${CLASS[props.b]}`}>
-        {/* Círculo e símbolo no mesmo SVG: alinhados em qualquer escala de tela. */}
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle class="glyph-bg" cx="12" cy="12" r="12" />
-          {shape()}
-        </svg>
-      </span>
-    );
-  }
-  const pill = props.b === "☰" || props.b === "⧉";
-  return <span class={`glyph ${pill ? "ps-pill" : "ps-shoulder"}`}>{LABEL[props.b]}</span>;
+  const face = () => props.b in SHAPE;
+  const round = () => props.b === "☰" || props.b === "⧉";
+  // Xbox: letra colorida no círculo escuro; LB/RB; Menu (☰) e View (⧉) redondos.
+  return (
+    <Show
+      when={buttonStyle() === "xbox"}
+      fallback={
+        <Show
+          when={face()}
+          fallback={<span class={`glyph ${round() ? "ps-pill" : "ps-shoulder"}`}>{LABEL[props.b]}</span>}
+        >
+          <span class={`glyph ps-${CLASS[props.b]}`}>
+            {/* Círculo e símbolo no mesmo SVG: alinhados em qualquer escala de tela. */}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle class="glyph-bg" cx="12" cy="12" r="12" />
+              {SHAPE[props.b]()}
+            </svg>
+          </span>
+        </Show>
+      }
+    >
+      <Show when={face()} fallback={<span class={`glyph ${round() ? "xb-round" : "xb-shoulder"}`}>{props.b}</span>}>
+        <span class={`glyph xb-face xb-${props.b.toLowerCase()}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="glyph-bg" cx="12" cy="12" r="12" />
+            <text x="12" y="12.6" text-anchor="middle" dominant-baseline="central">{props.b}</text>
+          </svg>
+        </span>
+      </Show>
+    </Show>
+  );
 }
 
 export function Hints(props: { items: [Parameters<typeof Glyph>[0]["b"], string][] }) {
@@ -271,11 +295,18 @@ export function Hints(props: { items: [Parameters<typeof Glyph>[0]["b"], string]
 // ---------- Relógio / avisos ----------
 
 export function Clock() {
-  const fmt = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  const [t, setT] = createSignal(fmt());
-  const i = setInterval(() => setT(fmt()), 10_000);
+  const [now, setNow] = createSignal(new Date());
+  const i = setInterval(() => setNow(new Date()), 10_000);
   onCleanup(() => clearInterval(i));
-  return <span class="clock">{t()}</span>;
+  // 24h ("21:05") ou 12h ("9:05 PM"), conforme Ajustes > Aparência.
+  const text = () => {
+    const d = now();
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    if (settings()?.clockFormat !== "12h") return `${String(d.getHours()).padStart(2, "0")}:${mm}`;
+    const h = d.getHours();
+    return `${h % 12 || 12}:${mm} ${h < 12 ? "AM" : "PM"}`;
+  };
+  return <span class="clock">{text()}</span>;
 }
 
 export function Toasts() {
@@ -357,13 +388,19 @@ export function MoreCard(props: { total: number; onSelect: () => void }) {
   );
 }
 
-export function Row(props: { id: string; title: string; children: JSX.Element; count?: number }) {
+/** `sort`: ordem atual da fileira, mostrada no título (Y troca quando o foco está nela). */
+export function Row(props: { id: string; title: string; children: JSX.Element; count?: number; sort?: string }) {
   return (
     <section class="row" data-row data-row-id={props.id}>
       <h2>
         {props.title}
         <Show when={props.count}>
           <span class="row-count">{props.count}</span>
+        </Show>
+        <Show when={props.sort}>
+          <span class="row-sort">
+            · {props.sort} <Glyph b="Y" />
+          </span>
         </Show>
       </h2>
       <div class="row-track" data-scroll-x data-nav-group={props.id}>

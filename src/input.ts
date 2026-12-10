@@ -1,6 +1,8 @@
 // Controle (Gamepad API, layout Xbox) + teclado → ações. Navegação espacial:
 // o foco vai para o elemento [data-nav] mais próximo na direção pedida.
 
+import { createSignal } from "solid-js";
+
 export type Action =
   | "up" | "down" | "left" | "right"
   | "accept" | "back" | "x" | "y" | "lb" | "rb" | "menu" | "view";
@@ -147,6 +149,17 @@ const BUTTONS: [number, Action][] = [
   [0, "accept"], [1, "back"], [2, "x"], [3, "y"], [4, "lb"], [5, "rb"],
   [8, "view"], [9, "menu"], [12, "up"], [13, "down"], [14, "left"], [15, "right"],
 ];
+/** Tipo do controle em uso (ícones dos botões no modo "Automático"). */
+export type PadKind = "playstation" | "xbox";
+export const [padKind, setPadKind] = createSignal<PadKind | null>(null);
+let lastPadId = "";
+function detectPad(id: string) {
+  if (id === lastPadId) return;
+  lastPadId = id;
+  // DualSense/DualShock (vendor 054c da Sony); o resto (XInput, 8BitDo etc.) segue o padrão Xbox.
+  setPadKind(/054c|dualsense|dualshock|playstation|wireless controller/i.test(id) ? "playstation" : "xbox");
+}
+
 const REPEATABLE = new Set<Action>(["up", "down", "left", "right"]);
 const held = new Map<Action, number>(); // ação → próximo disparo (ms)
 let polling = false;
@@ -156,7 +169,7 @@ function poll(now: number) {
   const active = new Set<Action>();
   for (const p of pads) {
     if (!p) continue;
-    for (const [i, a] of BUTTONS) if (p.buttons[i]?.pressed) active.add(a);
+    for (const [i, a] of BUTTONS) if (p.buttons[i]?.pressed) { active.add(a); detectPad(p.id); }
     const [x = 0, y = 0] = p.axes;
     if (x < -0.55) active.add("left");
     if (x > 0.55) active.add("right");
@@ -186,7 +199,10 @@ function startPolling() {
   requestAnimationFrame(poll);
 }
 
-window.addEventListener("gamepadconnected", startPolling);
+window.addEventListener("gamepadconnected", (e) => {
+  detectPad(e.gamepad.id);
+  startPolling();
+});
 document.addEventListener("visibilitychange", () => { if (!document.hidden) startPolling(); });
 startPolling();
 

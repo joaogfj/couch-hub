@@ -88,6 +88,7 @@ export interface Settings {
   customAvatar?: string | null;
   displayName: string;
   // Tela inicial
+  /** Jogos por fileira antes do "Ver todos" (0 = todos). */
   homeRowLimit: number;
   homeInstalledSort: "recent" | "playtime" | "alpha" | "size";
   homeLibrarySort: "recent" | "playtime" | "alpha";

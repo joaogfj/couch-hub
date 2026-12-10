@@ -570,3 +570,83 @@ h1, h2 { font-weight: 650; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* =====================================================================
+   Aparência, botões Xbox, fileiras da tela inicial e controles de Ajustes
+   (--blue e --font vêm de Ajustes > Aparência; ver src/appearance.ts)
+   ===================================================================== */
+
+:root { --blue-hi: color-mix(in srgb, var(--blue) 70%, #fff); --on-accent: #fff; }
+html { font-family: var(--font, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif); }
+
+/* Tons que antes eram azul fixo passam a seguir a cor principal. */
+.pill.busy { background: color-mix(in srgb, var(--blue) 22%, transparent); color: color-mix(in srgb, var(--blue) 45%, #fff); }
+.more-art { background: linear-gradient(160deg, color-mix(in srgb, var(--blue) 28%, transparent), rgba(243, 245, 249, 0.05)); }
+.card.more:focus .more-art {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--blue) 55%, transparent), color-mix(in srgb, var(--blue) 15%, transparent));
+}
+.card-fallback { background: linear-gradient(160deg, color-mix(in srgb, var(--blue) 25%, #0a0c14), #0a0c14); }
+.chip.active { background: color-mix(in srgb, var(--blue) 24%, transparent); color: color-mix(in srgb, var(--blue) 35%, #fff); }
+.btn.primary, .btn.primary:focus { color: var(--on-accent); }
+.btn.primary:focus { box-shadow: 0 0 0 0.2rem var(--fg), 0 0 2.5rem color-mix(in srgb, var(--blue) 70%, transparent); }
+.ach:focus { background: color-mix(in srgb, var(--blue) 28%, transparent); }
+
+/* Botões no padrão Xbox: letra colorida no círculo escuro. */
+.xb-face { width: 1.9rem; padding: 0; background: none; }
+.xb-face text { fill: currentColor; stroke: none; font-size: 0.85rem; font-weight: 800; font-family: "Segoe UI", system-ui, sans-serif; }
+.xb-a { color: #5fd35f; }
+.xb-b { color: #ff5f5f; }
+.xb-x { color: #4ba3ff; }
+.xb-y { color: #ffd23f; }
+.xb-shoulder { border-radius: 0.35rem; background: rgba(243, 245, 249, 0.14); color: var(--fg); font-size: 0.8rem; }
+.xb-round { width: 1.9rem; padding: 0; background: rgba(243, 245, 249, 0.14); color: var(--fg); font-size: 0.95rem; font-weight: 600; }
+
+/* Perfil na barra do topo: clicar abre os Ajustes. */
+.me { padding: 0.2rem 0.9rem 0.2rem 0.2rem; border-radius: 99rem; transition: background 0.15s; }
+.me:hover { background: var(--faint); }
+
+/* Ordem da fileira no título; o botão Y aparece quando o foco está nela. */
+.row-sort { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 500; color: var(--muted); }
+.row-sort .glyph { width: 1.5rem; min-width: 1.5rem; height: 1.5rem; opacity: 0; transition: opacity 0.2s; }
+.row:focus-within .row-sort .glyph { opacity: 1; }
+
+/* Ajustes: linha com rótulo + controles. */
+.opt { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: center; gap: 1.5rem; }
+.opt-label { display: grid; gap: 0.2rem; }
+.opt-label b { font-size: 1.1rem; font-weight: 600; }
+.opt-label small { font-size: 0.9rem; color: var(--muted); line-height: 1.35; }
+.opt-body { min-width: 0; }
+.help .glyph { vertical-align: middle; width: 1.6rem; min-width: 1.6rem; height: 1.6rem; }
+
+/* Grupo de botões segmentado (uma escolha ativa). Reutilizável em qualquer seção. */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.3rem; border-radius: 0.7rem; background: rgba(243, 245, 249, 0.06); }
+.seg-btn {
+  padding: 0.6rem 1.15rem;
+  border-radius: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 0.15s, color 0.15s, transform 0.15s var(--ease);
+}
+.seg-btn.active { background: var(--blue); color: var(--on-accent); }
+.seg-btn:hover:not(.active) { color: var(--fg); background: rgba(243, 245, 249, 0.08); }
+.seg-btn:focus { transform: scale(1.06); box-shadow: 0 0 0 0.15rem var(--fg); color: var(--fg); }
+.seg-btn.active:focus { color: var(--on-accent); }
+
+/* Paleta de cores. */
+.swatches { display: flex; flex-wrap: wrap; gap: 0.9rem; padding: 0.3rem; }
+.swatch {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 0.12rem rgba(255, 255, 255, 0.18);
+  transition: transform 0.15s var(--ease), box-shadow 0.15s;
+}
+.swatch.active { box-shadow: 0 0 0 0.2rem var(--bg), 0 0 0 0.36rem var(--swatch); }
+.swatch:focus { transform: scale(1.18); box-shadow: 0 0 0 0.2rem var(--bg), 0 0 0 0.36rem var(--fg); }
+
+/* Foto de perfil e nome. */
+.photo-pick { display: flex; align-items: center; gap: 1rem; }
+.photo-pick .avatar { width: 3.6rem; height: 3.6rem; }
+.name-field { max-width: 24rem; }

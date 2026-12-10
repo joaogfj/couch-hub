@@ -123,6 +123,9 @@ export const loadSettings = () => api.getSettings().then(setSettings).catch(() =
 
 export const [profile, setProfile] = createSignal<Profile | null>(null);
 export const loadProfile = () => api.profile().then(setProfile).catch(() => {});
+/** Nome e foto exibidos: os escolhidos em Ajustes > Aparência ou, sem eles, os da Steam. */
+export const myName = () => settings()?.displayName?.trim() || profile()?.name || undefined;
+export const myAvatar = () => settings()?.customAvatar || profile()?.avatar || undefined;
 
 // ---------- Eventos do backend ----------
 

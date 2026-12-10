@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { api } from "../../api";
-import { profile, refresh, toast } from "../../store";
+import { myAvatar, myName, profile, refresh, toast } from "../../store";
 
 export default function Accounts() {
   const connectSteam = () => {
@@ -12,11 +12,11 @@ export default function Accounts() {
     <section data-row>
       <h2>Contas</h2>
       <div class="account">
-        <Show when={profile()?.avatar} fallback={<div class="avatar empty" />}>
+        <Show when={myAvatar()} fallback={<div class="avatar empty" />}>
           {(src) => <img class="avatar" src={src()} alt="" />}
         </Show>
         <div>
-          <b>{profile()?.name ?? "Steam não encontrada"}</b>
+          <b>{myName() ?? "Steam não encontrada"}</b>
           <span>
             {profile()?.steamConnected
               ? "Steam conectada: todos os jogos da conta aparecem."

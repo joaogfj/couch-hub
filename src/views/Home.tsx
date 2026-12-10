@@ -1,10 +1,17 @@
-import { createEffect, createMemo, For, Show } from "solid-js";
-import type { Game } from "../api";
-import { downloading, featured, games, gameById, installed, loading, meta, notInstalled, push, recent, setFeatured } from "../store";
+import { createEffect, createMemo, For, onCleanup, Show } from "solid-js";
+import type { Game, Settings } from "../api";
+import { downloading, featured, games, gameById, installed, loading, meta, notInstalled, push, recent, setFeatured, settings, toast, updateSettings as update } from "../store";
 import { GameCard, GameLogo, MoreCard, Row } from "../ui";
-import { openLibrary } from "./Library";
+import { openLibrary, sortGames, sortLabel } from "./Library";
 import { gameStatus, lastPlayed, playtime, SOURCE_LABEL } from "../format";
-import { focusFirst } from "../input";
+import { focusFirst, onAction } from "../input";
+
+type InstalledSort = Settings["homeInstalledSort"];
+type LibrarySort = Settings["homeLibrarySort"];
+/** Ordens que o Y percorre em cada fileira (a de não instalados não tem tamanho). */
+export const INSTALLED_SORTS: InstalledSort[] = ["recent", "playtime", "alpha", "size"];
+export const LIBRARY_SORTS: LibrarySort[] = ["recent", "playtime", "alpha"];
+const next = <T,>(list: T[], cur: T) => list[(list.indexOf(cur) + 1) % list.length];
 
 export default function Home() {
   const focusedGame = () => {
@@ -16,17 +23,32 @@ export default function Home() {
     return g?.steamAppId ? meta[g.steamAppId] : undefined;
   };
 
-  // Não instalados: os mais jogados primeiro, para a fileira ser útil.
-  const library = createMemo(() =>
-    notInstalled()
-      .slice()
-      .sort((a, b) => (b.playtimeMin ?? 0) - (a.playtimeMin ?? 0))
-      .slice(0, 40),
-  );
-  const installedSorted = createMemo(() =>
-    installed()
-      .slice()
-      .sort((a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0)),
+  // ---------- Fileiras: ordem e limite vêm de Ajustes > Tela inicial ----------
+  // Poucos jogos por fileira: o "Ver todos" fica a poucos toques de distância.
+  const limit = () => settings()?.homeRowLimit ?? 12;
+  const cap = (l: Game[]) => (limit() > 0 ? l.slice(0, limit()) : l);
+  const installedSort = (): InstalledSort => settings()?.homeInstalledSort ?? "recent";
+  const librarySort = (): LibrarySort => settings()?.homeLibrarySort ?? "playtime";
+  // "Continue jogando" é sempre pelos mais recentes.
+  const played = createMemo(() => sortGames(games.filter((g) => g.lastPlayed), "recent"));
+  const installedSorted = createMemo(() => sortGames(installed(), installedSort()));
+  const library = createMemo(() => sortGames(notInstalled(), librarySort()));
+
+  // Y numa fileira troca a ordem dela e salva nos ajustes.
+  onCleanup(
+    onAction((a) => {
+      if (a !== "y") return;
+      const row = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(".row")?.dataset.rowId;
+      if (row === "installed") update({ homeInstalledSort: next(INSTALLED_SORTS, installedSort()) });
+      else if (row === "library") update({ homeLibrarySort: next(LIBRARY_SORTS, librarySort()) });
+      else {
+        if (row === "recent") toast("“Continue jogando” fica sempre pelos jogados mais recentemente.");
+        return true;
+      }
+      // A ordem mudou: volta para o começo da fileira.
+      requestAnimationFrame(() => focusFirst(`.row[data-row-id="${row}"] [data-nav]`));
+      return true;
+    }),
   );
 
   // Abre já com o último jogo em destaque e focado, pronto para o controle.
@@ -78,21 +100,24 @@ export default function Home() {
               <For each={downloading()}>{card("downloads")}</For>
             </Row>
           </Show>
-          <Show when={recent().length}>
+          <Show when={played().length}>
             <Row id="recent" title="Continue jogando">
-              <For each={recent()}>{card("recent")}</For>
+              <For each={cap(played())}>{card("recent")}</For>
+              <Show when={cap(played()).length < played().length}>
+                <MoreCard total={played().length} onSelect={() => openLibrary("all", "recent")} />
+              </Show>
             </Row>
           </Show>
           <Show when={installedSorted().length}>
-            <Row id="installed" title="Instalados" count={installedSorted().length}>
-              <For each={installedSorted()}>{card("installed")}</For>
-              <MoreCard total={installedSorted().length} onSelect={() => openLibrary("installed", "recent")} />
+            <Row id="installed" title="Instalados" count={installedSorted().length} sort={sortLabel(installedSort())}>
+              <For each={cap(installedSorted())}>{card("installed")}</For>
+              <MoreCard total={installedSorted().length} onSelect={() => openLibrary("installed", installedSort())} />
             </Row>
           </Show>
           <Show when={library().length}>
-            <Row id="library" title="Na sua biblioteca" count={notInstalled().length}>
-              <For each={library()}>{card("library")}</For>
-              <MoreCard total={notInstalled().length} onSelect={() => openLibrary("missing", "playtime")} />
+            <Row id="library" title="Na sua biblioteca" count={library().length} sort={sortLabel(librarySort())}>
+              <For each={cap(library())}>{card("library")}</For>
+              <MoreCard total={library().length} onSelect={() => openLibrary("missing", librarySort())} />
             </Row>
           </Show>
           <Show when={!recent().length && !installed().length && !notInstalled().length}>

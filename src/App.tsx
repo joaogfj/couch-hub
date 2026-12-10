@@ -1,9 +1,10 @@
-import { createSignal, For, Match, onCleanup, onMount, Show, Switch } from "solid-js";
+import { createEffect, createSignal, For, Match, onCleanup, onMount, Show, Switch } from "solid-js";
 import { api, on } from "./api";
 import { onAction, focusFirst, focusEl } from "./input";
 import { enterConsole, leaveConsole } from "./console";
 import {
-  loadLibrary, loadSettings, pop, refresh, setStatus, stack, status, switchTab, TABS, toast, view, wireEvents, runningId, gameById, profile } from "./store";
+  loadLibrary, loadSettings, pop, refresh, setStatus, stack, status, switchTab, TABS, toast, view, wireEvents, runningId, gameById, myName, myAvatar, settings } from "./store";
+import { applyAppearance } from "./appearance";
 import { Backdrop, Clock, Glyph, Hints, Toasts } from "./ui";
 import Home from "./views/Home";
 import Library from "./views/Library";
@@ -15,6 +16,8 @@ const TAB_LABEL = { home: "Início", library: "Biblioteca", settings: "Ajustes" 
 export default function App() {
   const [menu, setMenu] = createSignal(false);
   let lastFocus: HTMLElement | null = null;
+  // Cor principal e fonte acompanham os ajustes ao vivo.
+  createEffect(() => applyAppearance(settings()));
 
   const openMenu = () => {
     lastFocus = document.activeElement as HTMLElement;
@@ -79,6 +82,7 @@ export default function App() {
     if (menu()) return [["A", "Escolher"], ["B", "Fechar"]] as const;
     if (v === "details") return [["A", "Confirmar"], ["B", "Voltar"], ["☰", "Menu"]] as const;
     if (v === "library") return [["A", "Abrir"], ["Y", "Ordenar"], ["LB", ""], ["RB", "Abas"], ["☰", "Menu"]] as const;
+    if (v === "home") return [["A", "Abrir"], ["Y", "Ordenar"], ["LB", ""], ["RB", "Abas"], ["☰", "Menu"]] as const;
     return [["A", "Abrir"], ["LB", ""], ["RB", "Abas"], ["☰", "Menu"]] as const;
   };
 
@@ -122,13 +126,13 @@ export default function App() {
               <path d="M19.4 13.5c.1-.5.1-1 .1-1.5s0-1-.1-1.5l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6c-.1.5-.1 1-.1 1.5s0 1 .1 1.5l-2 1.6 2 3.4 2.4-1c.8.7 1.6 1.1 2.6 1.5l.4 2.5h4l.4-2.5c1-.4 1.8-.8 2.6-1.5l2.4 1 2-3.4-2-1.6Z" />
             </svg>
           </button>
-          <Show when={profile()?.name}>
-            <div class="me">
-              <Show when={profile()?.avatar} fallback={<div class="avatar empty" />}>
+          <Show when={myName() || myAvatar()}>
+            <button class="me" title="Ajustes" onClick={() => switchTab("settings")}>
+              <Show when={myAvatar()} fallback={<div class="avatar empty" />}>
                 {(src) => <img class="avatar" src={src()} alt="" />}
               </Show>
-              <span>{profile()!.name}</span>
-            </div>
+              <span>{myName()}</span>
+            </button>
           </Show>
         </div>
       </header>

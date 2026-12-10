@@ -17,17 +17,20 @@ interface só, com capas, fundos animados e trailers, feita para controle e leve
 - **Sunshine**: botão em Ajustes cadastra a hub como app. No Moonlight ela abre direto no modo console,
   e ao encerrar a transmissão o Sunshine roda `couch-hub.exe --exit-console`, que desfaz o modo console.
 
-## Controles (DualSense)
+## Controles (DualSense ou Xbox)
 
-| Controle | Teclado | Ação |
-| --- | --- | --- |
-| D-pad / analógico | setas | Navegar |
-| ✕ | Enter | Abrir / jogar |
-| ○ | Esc | Voltar (na tela inicial abre o menu) |
-| L1 / R1 | Q / E | Trocar de aba |
-| △ | Y | Ordenar a biblioteca |
-| Options | F1 | Menu: modo console, atualizar, sair |
-| Create | Tab | Tela cheia / janela |
+Os ícones dos botões na tela seguem o controle conectado; dá para fixar PlayStation ou Xbox em
+Ajustes > Aparência.
+
+| DualSense | Xbox | Teclado | Ação |
+| --- | --- | --- | --- |
+| D-pad / analógico | D-pad / analógico | setas | Navegar |
+| ✕ | A | Enter | Abrir / jogar |
+| ○ | B | Esc | Voltar (na tela inicial abre o menu) |
+| L1 / R1 | LB / RB | Q / E | Trocar de aba |
+| △ | Y | Y | Ordenar a biblioteca ou a fileira focada da tela inicial |
+| Options | ☰ Menu | F1 | Menu: modo console, atualizar, sair |
+| Create | ⧉ View | Tab | Tela cheia / janela |
 
 ## Desenvolvimento
 
