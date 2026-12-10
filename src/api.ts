@@ -189,6 +189,33 @@ export interface InstallTarget extends Drive {
 /** Como a desinstalação foi entregue (para explicar o próximo passo). */
 export type UninstallMode = "steam" | "uninstaller" | "epic" | "galaxy";
 
+/** Bloco de texto de uma novidade (o backend converte BBCode/HTML; nunca HTML cru). */
+export type NewsBlock =
+  | { kind: "heading"; text: string }
+  | { kind: "paragraph"; text: string }
+  | { kind: "item"; text: string }
+  | { kind: "image"; src: string };
+
+export interface NewsPost {
+  id: string;
+  title: string;
+  /** Unix, segundos. */
+  date: number;
+  url: string;
+  image?: string | null;
+  excerpt: string;
+  blocks: NewsBlock[];
+}
+
+/** Horas para zerar segundo o HowLongToBeat (null = sem dados daquele estilo). */
+export interface HltbTimes {
+  id: number;
+  name: string;
+  main?: number | null;
+  extra?: number | null;
+  complete?: number | null;
+}
+
 export const api = {
   cachedLibrary: () => invoke<Game[]>("cached_library"),
   scanLibrary: (online: boolean) => invoke<Game[]>("scan_library", { online }),
@@ -222,6 +249,8 @@ export const api = {
   ingameResume: () => invoke<void>("ingame_resume"),
   ingameStay: () => invoke<void>("ingame_stay"),
   ingameCloseGame: () => invoke<void>("ingame_close_game"),
+  gameNews: (appId: number) => invoke<NewsPost[]>("game_news", { appId }),
+  hltb: (title: string, year?: number) => invoke<HltbTimes | null>("hltb_times", { title, year }),
 };
 
 /** Sessão encerrada de um jogo aberto pela hub. Unix seconds. */

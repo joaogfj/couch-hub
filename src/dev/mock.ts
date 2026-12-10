@@ -186,6 +186,43 @@ export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}
       setTimeout(() => g && emit("game-state", { id: g.id, running: false }), 1500);
       return;
     }
+    case "game_news": {
+      // Uma novidade de ontem (aparece como "Novo") e duas antigas.
+      const day = 86400;
+      const t = Math.floor(Date.now() / 1000);
+      const img = "https://clan.akamai.steamstatic.com/images/43315153/9a34c5cc606f196b2c47bda595f056ef4c26e8f7.png";
+      const intro = "Correções de missões, melhorias de desempenho e mais de 70 mods novos. Veja a lista completa das mudanças abaixo.";
+      return [
+        {
+          id: "3", title: "Atualização 2.51 já disponível", date: t - day, url: "", image: img, excerpt: intro,
+          blocks: [
+            { kind: "image", src: img },
+            { kind: "paragraph", text: intro },
+            { kind: "heading", text: "Jogabilidade" },
+            ...Array.from({ length: 14 }, (_, i) => ({ kind: "item", text: `Corrigido o problema ${i + 1}, que acontecia em situações bem específicas.` })),
+            { kind: "heading", text: "Desempenho" },
+            { kind: "paragraph", text: "Melhorias gerais de estabilidade e de uso de memória em todas as plataformas." },
+          ],
+        },
+        {
+          id: "2", title: "Trilha sonora ao vivo", date: t - 40 * day, url: "", image: null,
+          excerpt: "Assista ao concerto orquestral gravado em Londres, com as músicas do jogo.",
+          blocks: [{ kind: "paragraph", text: "Assista ao concerto orquestral gravado em Londres, com as músicas do jogo." }],
+        },
+        {
+          id: "1", title: "Versão 1.0 chegou!", date: t - 400 * day, url: "", image: null,
+          excerpt: "Depois de um ano em acesso antecipado, o jogo está completo.",
+          blocks: [{ kind: "paragraph", text: "Depois de um ano em acesso antecipado, o jogo está completo." }],
+        },
+      ];
+    }
+    case "hltb_times": {
+      // Tempos estáveis por título; alguns jogos ficam sem dados (o painel some).
+      const n = [...String(args.title)].reduce((s, c) => s + c.charCodeAt(0), 0);
+      if (n % 5 === 0) return null;
+      const main = 6 + (n % 40);
+      return { id: n, name: args.title, main, extra: main * 1.8, complete: n % 3 ? main * 3.2 : null };
+    }
     case "launch_game":
     case "install_game":
       console.info(cmd, args.id);
