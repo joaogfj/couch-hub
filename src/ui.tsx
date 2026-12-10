@@ -243,17 +243,18 @@ export function TrailerPlayer(props: { src: string; poster?: string; onClose: ()
 
 // ---------- Botões do controle ----------
 
-/** Botões no padrão do DualSense (PS5). As chaves seguem a posição Xbox/Gamepad API. */
-// Símbolos do DualSense da Tabler Icons (playstation-x/circle/square/triangle), sem o anel externo:
-// o círculo de fundo é desenhado no mesmo SVG.
-const SHAPE: Record<string, () => JSX.Element> = {
-  A: () => <path d="M8.5 8.5l7 7M8.5 15.5l7 -7" />,
-  B: () => <path d="M7.5 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0" />,
-  X: () => <path d="M8 9a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1l0 -6" />,
-  Y: () => <path d="M7.5 15h9l-4.5 -8l-4.5 8" />,
+/** Botões do controle. As chaves seguem a posição Xbox/Gamepad API (A embaixo, B à direita...). */
+// Ícones do pacote Input Prompts da Kenney (CC0, kenney.nl), em src/assets/prompts.
+// Os SVGs usam currentColor, então a cor vem do CSS.
+const ICONS = import.meta.glob("./assets/prompts/*.svg", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const icon = (name: string) => ICONS[`./assets/prompts/${name}.svg`] ?? "";
+type Btn = "A" | "B" | "X" | "Y" | "LB" | "RB" | "☰" | "⧉";
+const PS: Record<Btn, string> = { A: "ps-cross", B: "ps-circle", X: "ps-square", Y: "ps-triangle", LB: "ps-l1", RB: "ps-r1", "☰": "ps-options", "⧉": "ps-create" };
+const XB: Record<Btn, string> = { A: "xb-a", B: "xb-b", X: "xb-x", Y: "xb-y", LB: "xb-lb", RB: "xb-rb", "☰": "xb-menu", "⧉": "xb-view" };
+const NAME: Record<Btn, [string, string]> = {
+  A: ["Cruz", "A"], B: ["Círculo", "B"], X: ["Quadrado", "X"], Y: ["Triângulo", "Y"],
+  LB: ["L1", "LB"], RB: ["R1", "RB"], "☰": ["Options", "Menu"], "⧉": ["Create", "View"],
 };
-const CLASS: Record<string, string> = { A: "cross", B: "circle", X: "square", Y: "triangle" };
-const LABEL: Record<string, string> = { LB: "L1", RB: "R1", "☰": "OPTIONS", "⧉": "CREATE" };
 
 /** Estilo dos ícones: o escolhido em Ajustes ou, no "Automático", o do controle em uso. */
 export const buttonStyle = (): PadKind => {
@@ -261,38 +262,10 @@ export const buttonStyle = (): PadKind => {
   return s === "playstation" || s === "xbox" ? s : (padKind() ?? "playstation");
 };
 
-export function Glyph(props: { b: "A" | "B" | "X" | "Y" | "LB" | "RB" | "☰" | "⧉" }) {
-  const face = () => props.b in SHAPE;
-  const round = () => props.b === "☰" || props.b === "⧉";
-  // Xbox: letra colorida no círculo escuro; LB/RB; Menu (☰) e View (⧉) redondos.
-  return (
-    <Show
-      when={buttonStyle() === "xbox"}
-      fallback={
-        <Show
-          when={face()}
-          fallback={<span class={`glyph ${round() ? "ps-pill" : "ps-shoulder"}`}>{LABEL[props.b]}</span>}
-        >
-          <span class={`glyph ps-${CLASS[props.b]}`}>
-            {/* Círculo e símbolo no mesmo SVG: alinhados em qualquer escala de tela. */}
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle class="glyph-bg" cx="12" cy="12" r="12" />
-              {SHAPE[props.b]()}
-            </svg>
-          </span>
-        </Show>
-      }
-    >
-      <Show when={face()} fallback={<span class={`glyph ${round() ? "xb-round" : "xb-shoulder"}`}>{props.b}</span>}>
-        <span class={`glyph xb-face xb-${props.b.toLowerCase()}`}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle class="glyph-bg" cx="12" cy="12" r="12" />
-            <text x="12" y="12.6" text-anchor="middle" dominant-baseline="central">{props.b}</text>
-          </svg>
-        </span>
-      </Show>
-    </Show>
-  );
+export function Glyph(props: { b: Btn }) {
+  const file = () => (buttonStyle() === "xbox" ? XB : PS)[props.b];
+  const label = () => NAME[props.b][buttonStyle() === "xbox" ? 1 : 0];
+  return <span class={`glyph ${file()}`} role="img" aria-label={label()} innerHTML={icon(file())} />;
 }
 
 export function Hints(props: { items: [Parameters<typeof Glyph>[0]["b"], string][] }) {

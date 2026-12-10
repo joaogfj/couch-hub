@@ -115,30 +115,28 @@ h1, h2 { font-weight: 650; }
 .hints { display: flex; gap: 1.75rem; color: var(--muted); font-size: 1rem; }
 .hint { display: flex; align-items: center; gap: 0.5rem; }
 
-.ps-cross, .ps-circle, .ps-square, .ps-triangle { width: 1.9rem; padding: 0; }
-.glyph svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Botões do controle: SVGs do pacote Input Prompts da Kenney (CC0), em src/assets/prompts.
+   Cada SVG já traz a forma inteira (círculo, gatilho, pílula), então nada de alinhar à mão. */
 .glyph {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.9rem;
-  height: 1.9rem;
-  padding: 0 0.4rem;
-  border-radius: 99rem;
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: #0b0c0f;
-  background: var(--fg);
+  display: inline-block;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  color: var(--fg);
+  vertical-align: middle;
 }
-/* DualSense: símbolo colorido em círculo escuro. */
-.ps-cross, .ps-circle, .ps-square, .ps-triangle { background: none; font-size: 0.95rem; font-weight: 700; padding: 0; }
-.glyph-bg { fill: rgba(243, 245, 249, 0.14); stroke: none; }
-.btn .glyph-bg { fill: #262b36; }
+.glyph svg { display: block; width: 100%; height: 100%; }
+/* Cores dos símbolos do DualSense e das letras do Xbox (só fora dos botões). */
 .ps-cross { color: #7fb0ff; }
 .ps-circle { color: #ff7a7a; }
 .ps-square { color: #ff92d0; }
 .ps-triangle { color: #49dfc0; }
-.ps-shoulder { border-radius: 0.35rem; background: rgba(243, 245, 249, 0.14); color: var(--fg); font-size: 0.85rem; }
-.ps-pill { border-radius: 0.35rem; background: rgba(243, 245, 249, 0.14); color: var(--fg); font-size: 0.72rem; letter-spacing: 0.04em; padding: 0 0.55rem; }
+.xb-a { color: #5fd35f; }
+.xb-b { color: #ff5f5f; }
+.xb-x { color: #4ba3ff; }
+.xb-y { color: #ffd23f; }
+/* Dentro de um botão o ícone acompanha a cor do texto (legível no azul e no foco branco). */
+.btn .glyph { color: currentColor; }
 
 /* ---------- Fundo ---------- */
 
@@ -359,7 +357,7 @@ h1, h2 { font-weight: 650; }
 /* Focado: mesmo azul forte (texto branco legível), destacado pelo anel branco e brilho. */
 .btn.primary:focus { background: var(--blue); color: #fff; box-shadow: 0 0 0 0.2rem var(--fg), 0 0 2.5rem rgba(47, 125, 255, 0.7); }
 
-.btn .glyph { width: 1.7rem; min-width: 1.7rem; height: 1.7rem; padding: 0; }
+.btn .glyph { width: 1.8rem; height: 1.8rem; }
 .stats { display: flex; gap: 2rem; color: var(--muted); font-size: 1.05rem; }
 .stats b { color: var(--fg); font-weight: 650; }
 .details-desc { font-size: 1.2rem; line-height: 1.55; color: rgba(243, 245, 249, 0.82); max-width: 46rem; }
@@ -591,15 +589,7 @@ html { font-family: var(--font, "Segoe UI Variable Display", "Segoe UI", system-
 .btn.primary:focus { box-shadow: 0 0 0 0.2rem var(--fg), 0 0 2.5rem color-mix(in srgb, var(--blue) 70%, transparent); }
 .ach:focus { background: color-mix(in srgb, var(--blue) 28%, transparent); }
 
-/* Botões no padrão Xbox: letra colorida no círculo escuro. */
-.xb-face { width: 1.9rem; padding: 0; background: none; }
-.xb-face text { fill: currentColor; stroke: none; font-size: 0.85rem; font-weight: 800; font-family: "Segoe UI", system-ui, sans-serif; }
-.xb-a { color: #5fd35f; }
-.xb-b { color: #ff5f5f; }
-.xb-x { color: #4ba3ff; }
-.xb-y { color: #ffd23f; }
-.xb-shoulder { border-radius: 0.35rem; background: rgba(243, 245, 249, 0.14); color: var(--fg); font-size: 0.8rem; }
-.xb-round { width: 1.9rem; padding: 0; background: rgba(243, 245, 249, 0.14); color: var(--fg); font-size: 0.95rem; font-weight: 600; }
+
 
 /* Perfil na barra do topo: clicar abre os Ajustes. */
 .me { padding: 0.2rem 0.9rem 0.2rem 0.2rem; border-radius: 99rem; transition: background 0.15s; }
