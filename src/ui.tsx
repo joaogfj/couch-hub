@@ -1,4 +1,6 @@
-import { createEffect, createSignal, For, Match, onCleanup, Show, Switch, type JSX } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show, type JSX } from "solid-js";
+import { siEpicgames, siSteam } from "simple-icons";
+import { mdiAccountGroup } from "@mdi/js";
 import { Portal } from "solid-js/web";
 import { onAction } from "./input";
 import type { Game, Meta } from "./api";
@@ -75,39 +77,23 @@ export function GameCard(props: {
   );
 }
 
-/** Ícone da loja (desenho simplificado, só para identificar de onde é o jogo). */
+/** Logo da loja (Simple Icons) para identificar de onde é o jogo. */
 export function SourceIcon(props: { source: string }) {
+  const path = () => (props.source === "steam" ? siSteam.path : props.source === "epic" ? siEpicgames.path : null);
   return (
-    <Switch fallback={<span class="src-letter">{props.source.slice(0, 1).toUpperCase()}</span>}>
-      <Match when={props.source === "steam"}>
-        <svg viewBox="0 0 24 24" class="src-icon" aria-hidden="true">
-          <circle cx="12" cy="12" r="10.5" fill="currentColor" />
-          <circle cx="15.6" cy="8.9" r="3.4" fill="none" stroke="#0b0e14" stroke-width="1.6" />
-          <circle cx="15.6" cy="8.9" r="1.5" fill="#0b0e14" />
-          <path d="M3.2 13.6l5.4 2.2" stroke="#0b0e14" stroke-width="1.6" stroke-linecap="round" />
-          <circle cx="9.3" cy="16.4" r="2.3" fill="none" stroke="#0b0e14" stroke-width="1.5" />
-          <path d="M10.9 14.7l2.8-3.4" stroke="#0b0e14" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
-      </Match>
-      <Match when={props.source === "epic"}>
-        <svg viewBox="0 0 24 24" class="src-icon" aria-hidden="true">
-          <path d="M4.5 2.5h15v14.2L12 21.5l-7.5-4.8z" fill="currentColor" />
-          <text x="12" y="12.6" text-anchor="middle" font-size="6.4" font-weight="900" fill="#0b0e14" font-family="Segoe UI, sans-serif">EPIC</text>
-          <path d="M7 18.3h10" stroke="#0b0e14" stroke-width="1.2" />
-        </svg>
-      </Match>
-    </Switch>
+    <Show when={path()} fallback={<span class="src-letter">{props.source.slice(0, 1).toUpperCase()}</span>}>
+      <svg viewBox="0 0 24 24" class="src-icon" aria-hidden="true" fill="currentColor">
+        <path d={path()!} />
+      </svg>
+    </Show>
   );
 }
 
-/** Duas pessoas: jogo emprestado pela Família Steam. */
+/** Jogo emprestado pela Família Steam (Material Design Icons). */
 export function FamilyIcon() {
   return (
     <svg viewBox="0 0 24 24" class="src-icon" aria-hidden="true" fill="currentColor">
-      <circle cx="8.5" cy="7.5" r="3.2" />
-      <path d="M2.5 19.5c0-3.6 2.7-6.2 6-6.2s6 2.6 6 6.2z" />
-      <circle cx="16.5" cy="8.8" r="2.6" opacity="0.8" />
-      <path d="M15.6 13.6c3.2-.4 6 1.9 6 5.9h-5.4c0-2.3-.2-4.2-.6-5.9z" opacity="0.8" />
+      <path d={mdiAccountGroup} />
     </svg>
   );
 }
