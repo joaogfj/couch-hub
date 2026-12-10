@@ -4,6 +4,7 @@ import { downloading, featured, gameById, installed, loading, meta, notInstalled
 import { GameCard, GameLogo, Row } from "../ui";
 import { lastPlayed, playtime, SOURCE_LABEL } from "../format";
 import { focusFirst } from "../input";
+import { HeroFacts } from "./GameFacts";
 
 export default function Home() {
   const focusedGame = () => {
@@ -57,6 +58,7 @@ export default function Home() {
                 <span>{SOURCE_LABEL[g.source]}</span>
                 <Show when={playtime(g.playtimeMin)}>{(t) => <span>{t()}</span>}</Show>
                 <Show when={lastPlayed(g.lastPlayed)}>{(t) => <span>{t()}</span>}</Show>
+                <HeroFacts meta={m()} />
               </div>
               <Show when={m()?.description}>
                 <p class="hero-desc">{m()!.description}</p>

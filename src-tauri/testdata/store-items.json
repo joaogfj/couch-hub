@@ -1,0 +1,501 @@
+{
+ "response": {
+  "store_items": [
+   {
+    "item_type": 0,
+    "id": 728880,
+    "success": 1,
+    "visible": true,
+    "name": "Overcooked! 2",
+    "store_url_path": "app/728880/Overcooked_2",
+    "store_url_slug": "Overcooked_2",
+    "appid": 728880,
+    "type": 0,
+    "tagids": [
+     3859,
+     3843,
+     3841,
+     1685,
+     3920,
+     597,
+     4136,
+     4840,
+     7368,
+     492,
+     5350,
+     19
+    ],
+    "categories": {
+     "supported_player_categoryids": [
+      2,
+      1,
+      49,
+      36,
+      37,
+      9,
+      38,
+      39,
+      24
+     ],
+     "feature_categoryids": [
+      22,
+      29,
+      23,
+      41,
+      42,
+      43,
+      44,
+      62
+     ],
+     "controller_categoryids": [
+      28
+     ]
+    },
+    "reviews": {
+     "summary_filtered": {
+      "review_count": 63057,
+      "percent_positive": 90,
+      "review_score": 8,
+      "review_score_label": "Muito positivas"
+     },
+     "summary_language_specific": {
+      "review_count": 4898,
+      "percent_positive": 96,
+      "review_score": 9,
+      "review_score_label": "Extremamente positivas"
+     }
+    },
+    "basic_info": {
+     "short_description": "O Overcooked voltou trazendo mais caos para a cozinha! Volte para o Reino da Cebola e monte sua equipe de chefs em um jogo cooperativo local ou on-line para até quatro jogadores. Segurem seus aventais ... chegou a hora de salvar o mundo (de novo!)",
+     "developers": [
+      {
+       "name": "Ghost Town Games Ltd.",
+       "creator_clan_account_id": 34636320
+      },
+      {
+       "name": "Team17"
+      }
+     ]
+    },
+    "tags": [
+     {
+      "tagid": 3859,
+      "weight": 1171
+     },
+     {
+      "tagid": 3843,
+      "weight": 1057
+     },
+     {
+      "tagid": 3841,
+      "weight": 1057
+     },
+     {
+      "tagid": 1685,
+      "weight": 790
+     },
+     {
+      "tagid": 3920,
+      "weight": 707
+     },
+     {
+      "tagid": 597,
+      "weight": 682
+     },
+     {
+      "tagid": 4136,
+      "weight": 612
+     },
+     {
+      "tagid": 4840,
+      "weight": 510
+     },
+     {
+      "tagid": 7368,
+      "weight": 432
+     },
+     {
+      "tagid": 492,
+      "weight": 422
+     },
+     {
+      "tagid": 5350,
+      "weight": 355
+     },
+     {
+      "tagid": 19,
+      "weight": 337
+     }
+    ],
+    "release": {
+     "steam_release_date": 1533657685
+    },
+    "platforms": {
+     "windows": true,
+     "mac": true,
+     "steamos_linux": true,
+     "vr_support": {},
+     "steam_deck_compat_category": 3,
+     "steam_os_compat_category": 2,
+     "steam_frame_compat_category": 3,
+     "steam_machine_compat_category": 3
+    },
+    "game_rating": {
+     "rating": "6",
+     "agency": 10
+    },
+    "supported_languages": [
+     {
+      "elanguage": 0,
+      "eadditionallanguage": -1,
+      "supported": true,
+      "full_audio": false,
+      "subtitles": true
+     },
+     {
+      "elanguage": 5,
+      "eadditionallanguage": -1,
+      "supported": true,
+      "full_audio": false,
+      "subtitles": true
+     },
+     {
+      "elanguage": 22,
+      "eadditionallanguage": -1,
+      "supported": true,
+      "full_audio": false,
+      "subtitles": true
+     }
+    ]
+   },
+   {
+    "item_type": 0,
+    "id": 730,
+    "success": 1,
+    "visible": true,
+    "name": "Counter-Strike 2",
+    "store_url_path": "app/730/CounterStrike_2",
+    "store_url_slug": "CounterStrike_2",
+    "appid": 730,
+    "type": 0,
+    "is_free": true,
+    "tagids": [
+     1663,
+     1774,
+     3859,
+     3878,
+     19,
+     5711,
+     5055,
+     1708,
+     3839,
+     1775,
+     3843,
+     1685
+    ],
+    "categories": {
+     "supported_player_categoryids": [
+      1,
+      27
+     ],
+     "feature_categoryids": [
+      29,
+      30,
+      51,
+      35,
+      64,
+      66,
+      67,
+      68,
+      69,
+      70,
+      74,
+      8,
+      15,
+      41,
+      42,
+      43,
+      63
+     ]
+    },
+    "reviews": {
+     "summary_filtered": {
+      "review_count": 10023617,
+      "percent_positive": 85,
+      "review_score": 8,
+      "review_score_label": "Muito positivas"
+     },
+     "summary_language_specific": {
+      "review_count": 549431,
+      "percent_positive": 92,
+      "review_score": 8,
+      "review_score_label": "Muito positivas"
+     },
+     "counts_all_purchases": true
+    },
+    "basic_info": {
+     "short_description": "Há mais de duas décadas, o Counter-Strike oferece uma experiência competitiva de elite moldada por milhões de jogadores mundialmente. Agora, o próximo capítulo da história do CS vai começar. Isso é Counter-Strike 2.",
+     "developers": [
+      {
+       "name": "Valve",
+       "creator_clan_account_id": 4
+      }
+     ]
+    },
+    "tags": [
+     {
+      "tagid": 1663,
+      "weight": 1161
+     },
+     {
+      "tagid": 1774,
+      "weight": 834
+     },
+     {
+      "tagid": 3859,
+      "weight": 795
+     },
+     {
+      "tagid": 3878,
+      "weight": 681
+     },
+     {
+      "tagid": 19,
+      "weight": 603
+     },
+     {
+      "tagid": 5711,
+      "weight": 589
+     },
+     {
+      "tagid": 5055,
+      "weight": 555
+     },
+     {
+      "tagid": 1708,
+      "weight": 526
+     },
+     {
+      "tagid": 3839,
+      "weight": 501
+     },
+     {
+      "tagid": 1775,
+      "weight": 439
+     },
+     {
+      "tagid": 3843,
+      "weight": 431
+     },
+     {
+      "tagid": 1685,
+      "weight": 384
+     }
+    ],
+    "release": {
+     "steam_release_date": 1345568400
+    },
+    "platforms": {
+     "windows": true,
+     "steamos_linux": true,
+     "vr_support": {},
+     "steam_deck_compat_category": 2,
+     "steam_os_compat_category": 2,
+     "steam_frame_compat_category": 1,
+     "steam_machine_compat_category": 2
+    },
+    "game_rating": {
+     "rating": "18",
+     "descriptors": [
+      "Violência",
+      "compras on-line (inclui itens aleatórios ou apostas)",
+      "Interação de usuários"
+     ],
+     "agency": 10
+    },
+    "supported_languages": [
+     {
+      "elanguage": 0,
+      "eadditionallanguage": -1,
+      "supported": true,
+      "full_audio": true,
+      "subtitles": false
+     },
+     {
+      "elanguage": 22,
+      "eadditionallanguage": -1,
+      "supported": true,
+      "full_audio": false,
+      "subtitles": false
+     },
+     {
+      "elanguage": 5,
+      "eadditionallanguage": -1,
+      "supported": true,
+      "full_audio": false,
+      "subtitles": false
+     }
+    ]
+   },
+   {
+    "item_type": 0,
+    "id": 1145360,
+    "success": 1,
+    "visible": true,
+    "name": "Hades",
+    "store_url_path": "app/1145360/Hades",
+    "store_url_slug": "Hades",
+    "appid": 1145360,
+    "type": 0,
+    "tagids": [
+     42804,
+     3959,
+     1646,
+     16094,
+     492,
+     19,
+     1716,
+     4182,
+     1756,
+     1742,
+     1720,
+     122
+    ],
+    "categories": {
+     "supported_player_categoryids": [
+      2
+     ],
+     "feature_categoryids": [
+      22,
+      29,
+      13,
+      23,
+      41,
+      42,
+      43,
+      62
+     ],
+     "controller_categoryids": [
+      28
+     ]
+    },
+    "reviews": {
+     "summary_filtered": {
+      "review_count": 288958,
+      "percent_positive": 97,
+      "review_score": 9,
+      "review_score_label": "Extremamente positivas"
+     },
+     "summary_language_specific": {
+      "review_count": 17803,
+      "percent_positive": 99,
+      "review_score": 9,
+      "review_score_label": "Extremamente positivas"
+     }
+    },
+    "basic_info": {
+     "short_description": "Desafie o deus dos mortos enquanto você batalha para sair do Submundo neste jogo roguelike dos mesmos criadores de Bastion, Transistor e Pyre.",
+     "developers": [
+      {
+       "name": "Supergiant Games",
+       "creator_clan_account_id": 3584665
+      }
+     ]
+    },
+    "tags": [
+     {
+      "tagid": 42804,
+      "weight": 1051
+     },
+     {
+      "tagid": 3959,
+      "weight": 767
+     },
+     {
+      "tagid": 1646,
+      "weight": 750
+     },
+     {
+      "tagid": 16094,
+      "weight": 733
+     },
+     {
+      "tagid": 492,
+      "weight": 733
+     },
+     {
+      "tagid": 19,
+      "weight": 636
+     },
+     {
+      "tagid": 1716,
+      "weight": 623
+     },
+     {
+      "tagid": 4182,
+      "weight": 578
+     },
+     {
+      "tagid": 1756,
+      "weight": 553
+     },
+     {
+      "tagid": 1742,
+      "weight": 547
+     },
+     {
+      "tagid": 1720,
+      "weight": 508
+     },
+     {
+      "tagid": 122,
+      "weight": 498
+     }
+    ],
+    "release": {
+     "steam_release_date": 1600353507,
+     "original_steam_release_date": 1575997560
+    },
+    "platforms": {
+     "windows": true,
+     "mac": true,
+     "vr_support": {},
+     "steam_deck_compat_category": 3,
+     "steam_os_compat_category": 2,
+     "steam_frame_compat_category": 3,
+     "steam_machine_compat_category": 3
+    },
+    "game_rating": {
+     "rating": "14",
+     "descriptors": [
+      "Violência"
+     ],
+     "agency": 10
+    },
+    "supported_languages": [
+     {
+      "elanguage": 0,
+      "eadditionallanguage": -1,
+      "supported": true,
+      "full_audio": true,
+      "subtitles": true
+     },
+     {
+      "elanguage": 5,
+      "eadditionallanguage": -1,
+      "supported": true,
+      "full_audio": false,
+      "subtitles": true
+     },
+     {
+      "elanguage": 22,
+      "eadditionallanguage": -1,
+      "supported": true,
+      "full_audio": false,
+      "subtitles": true
+     }
+    ]
+   }
+  ]
+ }
+}

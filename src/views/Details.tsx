@@ -4,6 +4,7 @@ import { gameById, meta, runningId, setFeatured, toast } from "../store";
 import { GameLogo, Glyph, TrailerPlayer } from "../ui";
 import { lastPlayed, playtime, size, SOURCE_LABEL, year } from "../format";
 import { focusFirst } from "../input";
+import GameFacts, { GenreTags } from "./GameFacts";
 
 export default function Details(props: { id: string }) {
   const g = () => gameById(props.id);
@@ -65,6 +66,7 @@ export default function Details(props: { id: string }) {
                 <span>{m()!.developers.join(", ")}</span>
               </Show>
             </div>
+            <GenreTags meta={m()} />
             <div class="actions" data-nav-group="actions">
               <button class="btn primary" data-nav onClick={play}>
                 <Glyph b="A" /> {primaryLabel()}
@@ -83,6 +85,7 @@ export default function Details(props: { id: string }) {
             <Show when={m()?.description}>
               <p class="details-desc">{m()!.description}</p>
             </Show>
+            <GameFacts meta={m()} />
           </div>
 
           <Show when={m()?.screenshots.length}>
