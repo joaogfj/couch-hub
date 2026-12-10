@@ -2,8 +2,10 @@ mod accounts;
 mod console_mode;
 mod epic;
 mod gog;
+mod hltb;
 mod metadata;
 mod models;
+mod news;
 mod settings;
 mod steam;
 mod storage;
@@ -523,6 +525,8 @@ pub fn run() {
             connect_steam,
             disconnect_steam,
             achievements,
+            news::game_news,
+            hltb::hltb_times,
             storage::storage_drives,
             storage::folder_sizes,
             storage::install_targets,

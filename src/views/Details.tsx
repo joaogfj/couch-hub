@@ -7,6 +7,8 @@ import { ConfirmDialog, InstallPicker } from "../dialogs";
 import { gameStatus, lastPlayed, playtime, size, SOURCE_LABEL, year } from "../format";
 import { focusEl, focusFirst } from "../input";
 import GameFacts, { GenreTags } from "./GameFacts";
+import GameNews from "./News";
+import HltbPanel from "./Hltb";
 
 export default function Details(props: { id: string }) {
   const g = () => gameById(props.id);
@@ -170,6 +172,7 @@ export default function Details(props: { id: string }) {
               <p class="details-desc">{m()!.description}</p>
             </Show>
             <GameFacts meta={m()} />
+            <HltbPanel title={m()?.name || game().title} year={year(m()?.release)} playtimeMin={game().playtimeMin} />
           </div>
 
           <Show when={m()?.screenshots.length}>
@@ -186,6 +189,8 @@ export default function Details(props: { id: string }) {
               </div>
             </section>
           </Show>
+
+          <GameNews appId={game().steamAppId} lastPlayed={game().lastPlayed} />
 
           <Show when={achievements()?.length}>
             <section class="row" data-row>
