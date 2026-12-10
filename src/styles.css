@@ -875,3 +875,220 @@ html { font-family: var(--font, "Segoe UI Variable Display", "Segoe UI", system-
 .cm-app { padding: 0.7rem 1.1rem; font-size: 1.05rem; }
 .cm-app .cm-name small { font-weight: 400; }
 .cm-app:focus .cm-name small, .cm-app:focus .cm-ram { color: var(--bg); }
+   Identidade visual: abertura (Splash), fundo ambiente da tela inicial,
+   saudação e bloco de destaque. Só transform/opacity nas animações.
+   ===================================================================== */
+
+/* ---------- Abertura ---------- */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2.4rem;
+  background: var(--bg);
+  overflow: hidden;
+  --mark: 14rem;
+}
+.splash.wait > * { visibility: hidden; }
+.splash-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70rem;
+  height: 70rem;
+  margin: -37rem 0 0 -35rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 40%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 14%, transparent) 28%,
+    color-mix(in srgb, var(--accent) 4%, transparent) 46%,
+    transparent 64%
+  );
+  pointer-events: none;
+}
+.splash-mark { position: relative; width: var(--mark); height: var(--mark); }
+.splash-tile {
+  position: absolute;
+  inset: 4.6875%; /* 48/1024, como em design/icon.svg */
+  border-radius: 25%;
+  background: var(--accent);
+  overflow: hidden;
+  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.splash-sweep {
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+}
+.splash-piece { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; }
+.splash-word { position: relative; font-size: 3.2rem; font-weight: 700; letter-spacing: -0.015em; }
+
+/* Linha do tempo (~1,75s): peças se montam → azulejo acende → brilho e nome → dissolve. */
+.splash.play { animation: splash-out 0.45s var(--ease) 1.3s forwards; }
+.splash.play .sp-back { animation: sp-drop 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) 0.05s both; }
+.splash.play .sp-arm-l { animation: sp-from-left 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) 0.15s both; }
+.splash.play .sp-arm-r { animation: sp-from-right 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) 0.15s both; }
+.splash.play .sp-seat { animation: sp-rise 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) 0.22s both; }
+.splash.play .splash-tile { animation: sp-tile 0.5s cubic-bezier(0.25, 1.4, 0.4, 1) 0.42s both; }
+.splash.play .splash-glow { animation: sp-glow 0.9s var(--ease) 0.4s both; }
+.splash.play .splash-sweep { animation: sp-sweep 0.55s ease-in-out 0.85s both; }
+.splash.play .splash-word { animation: rise 0.5s var(--ease) 0.75s both; }
+.splash.play .splash-mark { animation: sp-zoom 0.45s var(--ease) 1.3s both; }
+/* Pulada: mostra a marca pronta e some rápido. */
+.splash.skip { animation: splash-out-fast 0.28s ease-out forwards; }
+
+@keyframes splash-out { to { opacity: 0; } }
+@keyframes splash-out-fast { to { opacity: 0; } }
+@keyframes sp-drop { from { opacity: 0; transform: translateY(-22%); } }
+@keyframes sp-rise { from { opacity: 0; transform: translateY(20%); } }
+@keyframes sp-from-left { from { opacity: 0; transform: translateX(-28%); } }
+@keyframes sp-from-right { from { opacity: 0; transform: translateX(28%); } }
+@keyframes sp-tile { from { opacity: 0; transform: scale(0.55); } }
+@keyframes sp-glow { from { opacity: 0; transform: scale(0.6); } }
+@keyframes sp-sweep { from { transform: translateX(-160%) skewX(-18deg); } to { transform: translateX(340%) skewX(-18deg); } }
+@keyframes sp-zoom { to { transform: scale(1.12); } }
+
+/* ---------- Fundo ambiente (nenhum jogo em destaque) ---------- */
+
+.ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 110%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 7%, var(--bg)) 0%, var(--bg) 60%);
+}
+.ambient.on { opacity: 1; }
+.ambient.paused > * { animation-play-state: paused; }
+.ambient-blob, .ambient-wave { position: absolute; will-change: transform; pointer-events: none; }
+.ambient-blob { width: 62vw; aspect-ratio: 1; border-radius: 50%; }
+.ambient-blob.b1 {
+  top: -28vw;
+  right: -12vw;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 66%);
+  animation: amb-drift-a 26s ease-in-out infinite alternate;
+}
+.ambient-blob.b2 {
+  bottom: -34vw;
+  left: 18vw;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 65%, #9b6bff) 0%, transparent 66%);
+  opacity: 0.32;
+  animation: amb-drift-b 34s ease-in-out infinite alternate;
+}
+.ambient-blob.b3 {
+  width: 34vw;
+  top: 8vw;
+  right: 22vw;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 55%, #3fe0d0) 0%, transparent 66%);
+  opacity: 0.22;
+  animation: amb-drift-c 22s ease-in-out infinite alternate;
+}
+/* Faixas de "aurora": elipses longas e suaves (sem blur, que custaria GPU a cada quadro). */
+.ambient-wave {
+  left: -30vw;
+  width: 160vw;
+  height: 26vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%);
+}
+.ambient-wave.w1 { top: 22vh; opacity: 0.55; transform: rotate(-7deg); animation: amb-wave-a 30s ease-in-out infinite alternate; }
+.ambient-wave.w2 { top: 40vh; opacity: 0.35; transform: rotate(5deg); animation: amb-wave-b 38s ease-in-out infinite alternate; }
+
+@keyframes amb-drift-a { to { transform: translate(-14vw, 10vw) scale(1.15); } }
+@keyframes amb-drift-b { to { transform: translate(22vw, -8vw) scale(0.9); } }
+@keyframes amb-drift-c { to { transform: translate(-18vw, 6vw) scale(1.25); } }
+@keyframes amb-wave-a { from { transform: translateX(-8vw) rotate(-7deg) scaleY(0.8); } to { transform: translateX(8vw) rotate(-3deg) scaleY(1.2); } }
+@keyframes amb-wave-b { from { transform: translateX(10vw) rotate(5deg) scaleY(1.1); } to { transform: translateX(-10vw) rotate(1deg) scaleY(0.75); } }
+
+/* Com o fundo ambiente, a sombra das artes pesa menos. */
+.backdrop:has(.ambient.on) .backdrop-shade { opacity: 0.55; }
+.backdrop-shade { transition: opacity 0.9s var(--ease); }
+
+/* ---------- Saudação (tela inicial neutra) ---------- */
+
+.welcome { display: grid; gap: 0.5rem; max-width: 64rem; }
+.welcome-date { font-size: 1.1rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+.welcome-title { font-size: 4.2rem; line-height: 1.05; font-weight: 750; letter-spacing: -0.025em; }
+.welcome-name { color: color-mix(in srgb, var(--accent) 45%, #fff); }
+.welcome-stats { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.85rem; }
+.welcome-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.5rem 1.05rem;
+  border-radius: 99rem;
+  background: rgba(243, 245, 249, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(243, 245, 249, 0.08);
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+.welcome-stat b { color: var(--fg); font-weight: 700; }
+.welcome-stat i { font-style: normal; }
+.welcome-stat i::before { content: "·"; margin-right: 0.45rem; }
+
+/* ---------- Destaque (jogo focado) ---------- */
+
+.feat { gap: 0.9rem; max-width: 46rem; }
+/* Altura fixa: trocar de jogo não faz a tela pular. */
+.feat-logo { height: 9.5rem; display: flex; align-items: flex-end; }
+/* Logo recortado, grande e sem moldura (sem cantos arredondados nem fundo). */
+.logo-img { border-radius: 0; background: none; transition: opacity 0.25s var(--ease); }
+.logo-img.pending { opacity: 0; }
+.feat-logo .logo-img { max-width: 30rem; max-height: 100%; }
+.feat-logo .logo-text {
+  font-size: 3.6rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 0.2rem 1.5rem rgba(0, 0, 0, 0.55);
+}
+.feat-meta { display: flex; flex-wrap: wrap; align-items: center; row-gap: 0.4rem; font-size: 1.1rem; color: var(--muted); }
+.feat-meta .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-right: 1.1rem;
+  padding: 0.3rem 0.85rem;
+}
+.feat-meta .pill::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.feat-meta .pill.missing::before { background: none; box-shadow: inset 0 0 0 0.12rem currentColor; }
+.feat-item { white-space: nowrap; }
+.feat-item + .feat-item::before {
+  content: "";
+  display: inline-block;
+  width: 0.3rem;
+  height: 0.3rem;
+  margin: 0 0.8rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+  vertical-align: middle;
+}
+.feat-desc {
+  max-width: 40rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: rgba(243, 245, 249, 0.78);
+  text-shadow: 0 1px 0.6rem rgba(0, 0, 0, 0.6);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Animações infinitas com duração quase zero piscariam: o fundo fica parado. */
+  .ambient > * { animation: none !important; }
+}
