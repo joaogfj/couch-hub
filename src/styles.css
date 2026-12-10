@@ -78,7 +78,7 @@ h1, h2 { font-weight: 650; }
 .gear.active { box-shadow: 0 0 0 0.12rem var(--red); }
 .me { display: flex; align-items: center; gap: 0.7rem; font-weight: 600; font-size: 1.15rem; }
 .avatar { width: 2.4rem; height: 2.4rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 0.15rem rgba(243, 245, 249, 0.25); }
-.avatar.empty { background: var(--faint); }
+.avatar.empty { padding: 0; flex: none; background: var(--faint); }
 .account { display: flex; align-items: center; gap: 1rem; margin: 0.25rem 0 1rem; }
 .account .avatar { width: 3.6rem; height: 3.6rem; }
 .account b { display: block; font-size: 1.3rem; }
@@ -875,6 +875,7 @@ html { font-family: var(--font, "Segoe UI Variable Display", "Segoe UI", system-
 .cm-app { padding: 0.7rem 1.1rem; font-size: 1.05rem; }
 .cm-app .cm-name small { font-weight: 400; }
 .cm-app:focus .cm-name small, .cm-app:focus .cm-ram { color: var(--bg); }
+/* =====================================================================
    Identidade visual: abertura (Splash), fundo ambiente da tela inicial,
    saudação e bloco de destaque. Só transform/opacity nas animações.
    ===================================================================== */
