@@ -16,6 +16,14 @@ interface só, com capas, fundos animados e trailers, feita para controle e leve
   no mês e no total, os últimos 7 dias, os mais jogados e a sequência de dias jogando.
 - **Me surpreenda**: sorteia um jogo (instalados, toda a biblioteca ou nunca jogados) com uma roleta
   de capas. Pelo card no fim da tela inicial, pelo menu ou pelo □/X na Biblioteca.
+- **Menu dentro do jogo**: com um jogo aberto pela hub, segure View + Menu (Create + Options no
+  DualSense) por ~0,6 s, ou o botão Guide do Xbox por ~0,4 s, e a hub aparece por cima do jogo com
+  "Voltar ao jogo", "Ir para a Couch Hub" e "Fechar jogo" (pede para o jogo fechar e, se não fechar em
+  alguns segundos, encerra os processos dele), além do tempo de sessão e do relógio. O combo é o atalho
+  principal: funciona com qualquer controle XInput (DualSense pela Steam Input ou DS4Windows), enquanto o
+  Guide costuma ser tomado pelo overlay da Steam quando ela está aberta. Em Ajustes dá para desligar ou
+  usar só o combo. Jogos em tela cheia exclusiva podem minimizar quando a hub aparece; "Voltar ao jogo"
+  restaura a janela.
 - **Desinstalar e armazenamento**: desinstala pelos detalhes do jogo (Steam pela própria janela, GOG
   pelo desinstalador do jogo, Epic abrindo a biblioteca dela). A aba Armazenamento mostra o espaço de
   cada disco e os jogos instalados do maior para o menor. Com mais de um disco/biblioteca, a hub
@@ -43,6 +51,7 @@ Ajustes > Aparência.
 | □ | X | X | Me surpreenda (na Biblioteca) |
 | Options | ☰ Menu | F1 | Menu: modo console, atualizar, sair |
 | Create | ⧉ View | Tab | Tela cheia / janela |
+| Create + Options (segurar) | View + Menu (segurar) ou Guide | F9 (só no `pnpm dev`) | Durante o jogo: menu por cima do jogo |
 
 ## Desenvolvimento
 

@@ -14,6 +14,7 @@ import Storage from "./views/Storage";
 import Stats from "./views/Stats";
 import RandomPicker, { openPicker, pickerOpen } from "./views/RandomPicker";
 import Splash from "./Splash";
+import InGameMenu from "./InGameMenu";
 
 const TAB_LABEL = { home: "Início", library: "Biblioteca", storage: "Armazenamento", settings: "Ajustes" } as const;
 
@@ -162,6 +163,12 @@ export default function App() {
         <div class="menu-backdrop">
           <div class="menu" data-nav-scope>
             <h2>Couch Hub</h2>
+            {/* Depois de "Ir para a Couch Hub" no menu do jogo: caminho de volta sem o atalho. */}
+            <Show when={running()}>
+              <button class="menu-item" data-nav onClick={() => { closeMenu(); api.ingameResume().catch((e) => toast(String(e))); }}>
+                Voltar ao jogo
+              </button>
+            </Show>
             <Show
               when={status()?.consoleActive}
               fallback={
@@ -199,6 +206,7 @@ export default function App() {
         </div>
       </Show>
       <RandomPicker />
+      <InGameMenu />
       <Toasts />
       <Splash />
     </div>

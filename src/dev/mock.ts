@@ -32,7 +32,24 @@ let settings = {
   homeRowLimit: 12,
   homeInstalledSort: "recent",
   homeLibrarySort: "playtime",
+  overlayEnabled: true,
+  overlayTrigger: "guide+combo",
 };
+
+// F9 simula o atalho do controle durante um jogo: abre o menu dentro do jogo
+// com o primeiro jogo instalado como "rodando".
+const emit = (event: string, detail: unknown) => window.dispatchEvent(new CustomEvent(`mock:${event}`, { detail }));
+let mockRunning: { id: string; title: string; startedAt: number } | null = null;
+window.addEventListener("keydown", async (e) => {
+  if (e.key !== "F9") return;
+  e.preventDefault();
+  if (!mockRunning) {
+    const g = ((await data()).games as { id: string; title: string; installed: boolean }[]).find((g) => g.installed);
+    mockRunning = { id: g?.id ?? "steam:0", title: g?.title ?? "Jogo de teste", startedAt: Date.now() - 83 * 60_000 };
+    emit("game-state", { id: mockRunning.id, running: true });
+  }
+  emit("ingame-menu", mockRunning);
+});
 let consoleActive = false;
 const defaultKillList = settings.killList.map((k) => ({ ...k }));
 const mockApps = [
@@ -158,6 +175,17 @@ export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}
         { name: "Primeira vitória", description: "Vença uma partida", icon: "", unlocked: true, unlockedAt: 1765000000 },
         { name: "Mestre", description: "Vença 100 partidas", icon: "", unlocked: false },
       ];
+    case "ingame_resume":
+    case "ingame_stay":
+      console.info(cmd);
+      return;
+    case "ingame_close_game": {
+      // Fecha "depois de um tempo", como o jogo de verdade.
+      const g = mockRunning;
+      mockRunning = null;
+      setTimeout(() => g && emit("game-state", { id: g.id, running: false }), 1500);
+      return;
+    }
     case "launch_game":
     case "install_game":
       console.info(cmd, args.id);
