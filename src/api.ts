@@ -79,6 +79,18 @@ export interface Settings {
   muteNotifications: boolean;
   trailerSound: boolean;
   consoleOnStartup: boolean;
+  // Aparência
+  accentColor: string;
+  font: string;
+  clockFormat: "24h" | "12h";
+  buttonStyle: "auto" | "playstation" | "xbox";
+  startupAnimation: boolean;
+  customAvatar?: string | null;
+  displayName: string;
+  // Tela inicial
+  homeRowLimit: number;
+  homeInstalledSort: "recent" | "playtime" | "alpha" | "size";
+  homeLibrarySort: "recent" | "playtime" | "alpha";
 }
 
 export interface Status {

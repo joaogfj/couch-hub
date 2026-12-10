@@ -12,13 +12,24 @@ let settings = {
     { process: "chrome", label: "Google Chrome", enabled: true },
     { process: "Spotify", label: "Spotify", enabled: true },
     { process: "wallpaper64", label: "Wallpaper Engine", enabled: true },
-    { process: "claude", label: "Claude", enabled: false },
+    { process: "EpicGamesLauncher", label: "Epic Games Launcher", enabled: false },
   ],
   shutdownWsl: true,
   highPerformancePower: true,
   reopenOnExit: true,
   muteNotifications: true,
   trailerSound: false,
+  consoleOnStartup: false,
+  accentColor: "#2f7dff",
+  font: "system",
+  clockFormat: "24h",
+  buttonStyle: "auto",
+  startupAnimation: true,
+  customAvatar: null as string | null,
+  displayName: "",
+  homeRowLimit: 12,
+  homeInstalledSort: "recent",
+  homeLibrarySort: "playtime",
 };
 let consoleActive = false;
 
@@ -51,7 +62,7 @@ export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}
       settings = args.value as typeof settings;
       return;
     case "profile":
-      return { name: "LanHouse", avatar: null, steamConnected: false };
+      return { name: "Jogador", avatar: null, steamConnected: false };
     case "achievements":
       return [
         { name: "Primeira vitória", description: "Vença uma partida", icon: "", unlocked: true, unlockedAt: 1765000000 },

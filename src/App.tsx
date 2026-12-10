@@ -3,7 +3,7 @@ import { api, on } from "./api";
 import { onAction, focusFirst, focusEl } from "./input";
 import { enterConsole, leaveConsole } from "./console";
 import {
-  loadLibrary, pop, refresh, setStatus, stack, status, switchTab, TABS, toast, view, wireEvents, runningId, gameById, profile } from "./store";
+  loadLibrary, loadSettings, pop, refresh, setStatus, stack, status, switchTab, TABS, toast, view, wireEvents, runningId, gameById, profile } from "./store";
 import { Backdrop, Clock, Glyph, Hints, Toasts } from "./ui";
 import Home from "./views/Home";
 import Library from "./views/Library";
@@ -29,6 +29,7 @@ export default function App() {
 
   onMount(async () => {
     wireEvents();
+    loadSettings();
     on("request-console", () => enterConsole());
     const st = await api.status();
     setStatus(st);

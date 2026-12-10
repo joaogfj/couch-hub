@@ -40,7 +40,7 @@ pnpm console            # já abre no modo console
 pnpm tauri build        # instalador em src-tauri/target/release/bundle/nsis
 ```
 
-Instalar o build e cadastrar no Sunshine (rode no seu terminal, não no do Claude: o shell do app do Claude enxerga uma AppData isolada):
+Instalar o build e cadastrar no Sunshine:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1

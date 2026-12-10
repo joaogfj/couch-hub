@@ -35,6 +35,30 @@ pub struct Settings {
     pub trailer_sound: bool,
     /// Abrir sempre em tela cheia e no modo console.
     pub console_on_startup: bool,
+
+    // ---------- Aparência ----------
+    /// Cor principal (hex, ex.: "#2f7dff").
+    pub accent_color: String,
+    /// Família de fonte da interface ("system" = padrão).
+    pub font: String,
+    /// "24h" ou "12h".
+    pub clock_format: String,
+    /// Ícones dos botões do controle: "auto", "playstation", "xbox".
+    pub button_style: String,
+    /// Animação de abertura ao iniciar o app.
+    pub startup_animation: bool,
+    /// Foto de perfil escolhida pelo usuário (data URL), no lugar do avatar da Steam.
+    pub custom_avatar: Option<String>,
+    /// Nome exibido no lugar do nome da Steam (vazio = usar o da Steam).
+    pub display_name: String,
+
+    // ---------- Tela inicial ----------
+    /// Máximo de jogos em cada fileira da tela inicial antes do "Ver todos".
+    pub home_row_limit: u32,
+    /// Ordem da fileira "Instalados": "recent", "playtime", "alpha", "size".
+    pub home_installed_sort: String,
+    /// Ordem da fileira "Na sua biblioteca": "recent", "playtime", "alpha".
+    pub home_library_sort: String,
 }
 
 fn k(process: &str, label: &str, enabled: bool) -> KillEntry {
@@ -64,10 +88,7 @@ impl Default for Settings {
                 k("wallpaper64", "Wallpaper Engine", true),
                 k("RiotClientServices", "Riot Client", true),
                 k("OneDrive", "OneDrive", true),
-                k("EpicGamesLauncher", "Epic Games Launcher (fica aberto à toa)", false),
-                k("claude", "Claude (normal e Pessoal, e o Claude Code)", true),
-                k("OpenBot", "OpenBot (normal e Pessoal)", true),
-                k("cua-driver", "OpenBot (cua-driver)", true),
+                k("EpicGamesLauncher", "Epic Games Launcher", false),
             ],
             shutdown_wsl: true,
             high_performance_power: true,
@@ -75,6 +96,16 @@ impl Default for Settings {
             mute_notifications: true,
             trailer_sound: false,
             console_on_startup: true,
+            accent_color: "#2f7dff".into(),
+            font: "system".into(),
+            clock_format: "24h".into(),
+            button_style: "auto".into(),
+            startup_animation: true,
+            custom_avatar: None,
+            display_name: String::new(),
+            home_row_limit: 12,
+            home_installed_sort: "recent".into(),
+            home_library_sort: "playtime".into(),
         }
     }
 }

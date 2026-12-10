@@ -110,7 +110,7 @@ pub fn enter(cfg: &Settings) -> Report {
         }
         freed += procs.iter().map(|p| p.memory()).sum::<u64>();
         // Guarda só os processos "raiz" (o pai não é outro app da lista), com os
-        // argumentos: o Claude Pessoal e o OpenBot Pessoal usam --user-data-dir.
+        // argumentos (apps com vários perfis usam --user-data-dir, por exemplo).
         for p in &procs {
             let parent = p.parent().and_then(|pp| sys.process(pp)).map(base_name).unwrap_or_default();
             let parent_targeted = targets.iter().any(|t| t.process.eq_ignore_ascii_case(&parent));

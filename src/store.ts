@@ -107,6 +107,18 @@ export function toast(text: string, ms = 4200) {
 
 export const [settings, setSettings] = createSignal<Settings | null>(null);
 
+/** Altera e salva os ajustes. */
+export function updateSettings(patch: Partial<Settings>) {
+  const cur = settings();
+  if (!cur) return;
+  const next = { ...cur, ...patch };
+  setSettings(next);
+  api.saveSettings(next).catch((e) => toast(String(e)));
+}
+
+/** Carrega os ajustes uma vez na abertura (aparência, fileiras etc. dependem deles). */
+export const loadSettings = () => api.getSettings().then(setSettings).catch(() => {});
+
 // ---------- Conta ----------
 
 export const [profile, setProfile] = createSignal<Profile | null>(null);
