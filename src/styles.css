@@ -131,7 +131,7 @@ h1, h2 { font-weight: 650; }
   background: var(--fg);
 }
 /* DualSense: símbolo colorido em círculo escuro. */
-.ps-cross, .ps-circle, .ps-square, .ps-triangle { background: rgba(243, 245, 249, 0.14); font-size: 0.95rem; font-weight: 700; }
+.ps-cross, .ps-circle, .ps-square, .ps-triangle { background: rgba(243, 245, 249, 0.14); font-size: 0.95rem; font-weight: 700; padding: 0; }
 .ps-cross { color: #7fb0ff; }
 .ps-circle { color: #ff7a7a; }
 .ps-square { color: #ff92d0; }
@@ -294,18 +294,10 @@ h1, h2 { font-weight: 650; }
   backdrop-filter: blur(6px);
 }
 /* Ícones da loja e da família: canto inferior esquerdo da capa. */
-.card-icons { position: absolute; left: 0.5rem; bottom: 0.5rem; display: flex; gap: 0.3rem; z-index: 1; }
-.icon-badge {
-  width: 1.75rem;
-  height: 1.75rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(4, 5, 8, 0.72);
-  backdrop-filter: blur(6px);
-  color: #eef2f8;
-}
-.src-icon { width: 1.15rem; height: 1.15rem; display: block; }
+.card-icons { position: absolute; left: 0.55rem; bottom: 0.5rem; display: flex; align-items: center; gap: 0.45rem; z-index: 1; }
+/* Sem moldura: só o ícone branco, com sombra para aparecer em qualquer capa. */
+.icon-badge { display: grid; place-items: center; color: #fff; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 4px rgba(0, 0, 0, 0.7)); }
+.src-icon { width: 1.35rem; height: 1.35rem; display: block; }
 .src-letter { font-size: 0.8rem; font-weight: 800; }
 .badge.dl { padding: 0.15rem 0.45rem; }
 .src-epic { color: #e8e8e8; }
