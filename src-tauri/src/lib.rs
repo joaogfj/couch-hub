@@ -484,6 +484,7 @@ pub fn run() {
             bring_to_front(app);
         }))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(move |app| {
             if console {
                 if let Some(w) = app.get_webview_window("main") {
@@ -521,6 +522,10 @@ pub fn run() {
             connect_steam,
             disconnect_steam,
             achievements,
+            console_mode::console_running_apps,
+            console_mode::console_usage,
+            console_mode::console_defaults,
+            console_mode::console_pick_file,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar a Couch Hub");

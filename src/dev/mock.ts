@@ -13,7 +13,9 @@ let settings = {
     { process: "Spotify", label: "Spotify", enabled: true },
     { process: "wallpaper64", label: "Wallpaper Engine", enabled: true },
     { process: "EpicGamesLauncher", label: "Epic Games Launcher", enabled: false },
-  ],
+  ] as Record<string, unknown>[],
+  launchOnEnter: [] as unknown[],
+  launchOnExit: [] as unknown[],
   shutdownWsl: true,
   highPerformancePower: true,
   reopenOnExit: true,
@@ -32,6 +34,17 @@ let settings = {
   homeLibrarySort: "playtime",
 };
 let consoleActive = false;
+const defaultKillList = settings.killList.map((k) => ({ ...k }));
+const mockApps = [
+  { process: "chrome", exe: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", label: "Google Chrome", memoryMb: 2240 },
+  { process: "firefox", exe: "C:\\Program Files\\Mozilla Firefox\\firefox.exe", label: "Firefox", memoryMb: 1830 },
+  { process: "Code", exe: "C:\\Users\\voce\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe", label: "Visual Studio Code", memoryMb: 1210 },
+  { process: "Discord", exe: "C:\\Users\\voce\\AppData\\Local\\Discord\\app-1.0.9180\\Discord.exe", label: "Discord", memoryMb: 410 },
+  { process: "Spotify", exe: "C:\\Users\\voce\\AppData\\Roaming\\Spotify\\Spotify.exe", label: "Spotify", memoryMb: 260 },
+  { process: "python", exe: "C:\\Ferramentas\\bot\\python.exe", label: "Python", memoryMb: 180 },
+  { process: "python", exe: "C:\\Python312\\python.exe", label: "Python", memoryMb: 95 },
+  { process: "DS4Windows", exe: "C:\\Ferramentas\\DS4Windows\\DS4Windows.exe", label: "DS4Windows", memoryMb: 85 },
+];
 
 async function data() {
   const load = fixtures["./fixture.json"];
@@ -56,6 +69,20 @@ export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}
     case "exit_console":
       consoleActive = false;
       return;
+    case "console_running_apps":
+      return mockApps;
+    case "console_usage": {
+      // Memória fictícia por nome de processo; "não aberto" para o resto.
+      const list = args.list as { process: string }[];
+      const mem: Record<string, number> = { discord: 410, firefox: 1830, chrome: 2240, spotify: 260, ds4windows: 85 };
+      return { entries: list.map((k) => mem[k.process.toLowerCase()] ?? null), wslMb: 2150 };
+    }
+    case "console_defaults":
+      return defaultKillList.map((k) => ({ ...k }));
+    case "console_pick_file":
+      return args.launch
+        ? { process: "DS4Windows", exe: "C:\\Ferramentas\\DS4Windows\\DS4Windows.exe", label: "DS4Windows", memoryMb: 0 }
+        : { process: "obs64", exe: "C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe", label: "OBS Studio", memoryMb: 0 };
     case "get_settings":
       return settings;
     case "save_settings":

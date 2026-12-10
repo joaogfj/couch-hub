@@ -67,12 +67,44 @@ export interface KillEntry {
   process: string;
   label: string;
   enabled: boolean;
+  /** Caminho do .exe (apps adicionados pelo usuário): separa apps com o mesmo nome de processo. */
+  exe?: string | null;
+  /** Adicionado pelo usuário; os padrões só podem ser desligados. */
+  custom?: boolean;
+  /** Reabrir ao sair do modo console. */
+  reopen?: boolean;
+}
+
+/** Programa aberto ao entrar ou ao sair do modo console. */
+export interface LaunchEntry {
+  label: string;
+  path: string;
+  args: string;
+  enabled: boolean;
+  /** Só "ao entrar": fecha ao sair do modo console. */
+  closeOnExit: boolean;
+}
+
+/** App aberto agora (ou escolhido pelo "Procurar…"). */
+export interface AppInfo {
+  process: string;
+  exe?: string | null;
+  label: string;
+  memoryMb: number;
+}
+
+export interface ConsoleUsage {
+  /** MB de cada entrada da lista de fechar, na mesma ordem; null = não está aberto. */
+  entries: (number | null)[];
+  wslMb: number | null;
 }
 
 export interface Settings {
   steamApiKey: string;
   steamId: string;
   killList: KillEntry[];
+  launchOnEnter: LaunchEntry[];
+  launchOnExit: LaunchEntry[];
   shutdownWsl: boolean;
   highPerformancePower: boolean;
   reopenOnExit: boolean;
@@ -115,6 +147,11 @@ export const api = {
   status: () => invoke<Status>("status"),
   enterConsole: () => invoke<ConsoleReport>("enter_console"),
   exitConsole: (quit: boolean) => invoke<void>("exit_console", { quit }),
+  consoleRunningApps: () => invoke<AppInfo[]>("console_running_apps"),
+  consoleUsage: (list: KillEntry[]) => invoke<ConsoleUsage>("console_usage", { list }),
+  consoleDefaults: () => invoke<KillEntry[]>("console_defaults"),
+  /** Abre a janela do Windows para escolher um programa (null = cancelou). */
+  consolePickFile: (launch: boolean) => invoke<AppInfo | null>("console_pick_file", { launch }),
   toggleFullscreen: () => invoke<void>("toggle_fullscreen"),
   ready: () => invoke<void>("app_ready"),
   quit: () => invoke<void>("quit_app"),
