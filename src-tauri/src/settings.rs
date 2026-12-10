@@ -138,7 +138,8 @@ impl Default for Settings {
             reopen_on_exit: true,
             mute_notifications: true,
             trailer_sound: false,
-            console_on_startup: true,
+            // Desligado para quem acabou de instalar: o modo console fecha apps abertos.
+            console_on_startup: false,
             accent_color: "#2f7dff".into(),
             font: "system".into(),
             clock_format: "24h".into(),

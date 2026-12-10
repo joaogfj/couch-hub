@@ -262,7 +262,8 @@ h1, h2 { font-weight: 650; }
   inset: 0;
   display: grid;
   place-items: end start;
-  padding: 1rem;
+  /* Embaixo fica o ícone da loja: o nome sobe para não ficar por baixo dele. */
+  padding: 1rem 1rem 2.4rem;
   background: linear-gradient(160deg, #142447, #0a0c14);
   font-weight: 700;
   font-size: 1.15rem;

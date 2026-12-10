@@ -485,7 +485,7 @@ pub fn run() {
         console_mode::exit();
         return;
     }
-    // Modo console é o padrão; --no-console abre como app comum (para desenvolver).
+    // --console força o modo console; --no-console abre como app comum (para desenvolver).
     // No build de desenvolvimento nunca liga sozinho (fecharia o editor/terminal de quem está testando).
     let console = !args.iter().any(|a| a == "--no-console")
         && (args.iter().any(|a| a == "--console")

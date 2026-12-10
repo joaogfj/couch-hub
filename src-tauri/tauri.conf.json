@@ -28,7 +28,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -37,8 +39,17 @@
     ],
     "windows": {
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "languages": [
+          "PortugueseBR",
+          "English"
+        ]
       }
-    }
+    },
+    "publisher": "Couch Hub",
+    "copyright": "MIT License",
+    "category": "Game",
+    "shortDescription": "Hub de jogos estilo console para a TV",
+    "longDescription": "Steam, Epic e GOG numa interface só, feita para controle."
   }
 }

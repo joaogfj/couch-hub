@@ -2,6 +2,12 @@
   "name": "couch-hub",
   "private": true,
   "version": "0.1.0",
+  "description": "Hub de jogos estilo console para jogar na TV: Steam, Epic e GOG numa interface só, feita para controle.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joaogfj/couch-hub"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
