@@ -31,6 +31,8 @@ export interface Game {
   hero?: string | null;
   /** Emprestado pela Família Steam. */
   shared?: boolean;
+  /** Só na interface: ids do mesmo jogo em outras lojas (o primeiro é este). */
+  copies?: string[];
 }
 
 export interface Profile {

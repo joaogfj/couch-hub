@@ -331,6 +331,8 @@ h1, h2 { font-weight: 650; }
   padding: 1.25rem var(--pad-x);
 }
 .grid .card { content-visibility: auto; contain-intrinsic-size: 10.5rem 17rem; }
+/* content-visibility recorta o que passa da caixa (anel de foco, zoom): o card em destaque desenha inteiro. */
+.grid .card:focus, .grid .card:hover { content-visibility: visible; }
 
 /* ---------- Detalhes ---------- */
 
@@ -1269,7 +1271,10 @@ html { font-family: var(--font, "Segoe UI Variable Display", "Segoe UI", system-
   text-align: left;
   transition: transform 0.18s var(--ease);
 }
-.news-card img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; background: #15171c; }
+/* A área da imagem existe sempre: sem imagem no post, entra a arte do jogo apagada. */
+.news-img { display: block; position: relative; aspect-ratio: 16 / 7; background: #15171c var(--art) center / cover no-repeat; }
+.news-img.placeholder, .news-img:not(:has(img)) { filter: saturate(0.6) brightness(0.55); }
+.news-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .news-text { display: grid; gap: 0.35rem; padding: 0.9rem 1.1rem 1.1rem; align-content: start; }
 .news-text b { font-size: 1.1rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .news-text small {
@@ -1333,3 +1338,6 @@ html { font-family: var(--font, "Segoe UI Variable Display", "Segoe UI", system-
 .hltb-bar { height: 0.3rem; border-radius: 99rem; background: var(--faint); overflow: hidden; }
 .hltb-bar div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 .hltb-credit { font-size: 0.75rem; color: rgba(243, 245, 249, 0.45); }
+
+/* Jogo em mais de uma loja: escolhe por qual abrir. */
+.store-pick { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; color: var(--muted); font-size: 1rem; }

@@ -1,7 +1,7 @@
 import { createEffect, createResource, createSignal, For, onMount, Show } from "solid-js";
 import { Portal } from "solid-js/web";
 import { api, type InstallTarget, type UninstallMode } from "../api";
-import { gameById, meta, pop, runningId, setFeatured, toast } from "../store";
+import { gameById, games, meta, pop, runningId, setFeatured, toast } from "../store";
 import { Carousel, GameLogo, Glyph, TrailerPlayer } from "../ui";
 import { ConfirmDialog, InstallPicker } from "../dialogs";
 import { gameStatus, lastPlayed, playtime, size, SOURCE_LABEL, year } from "../format";
@@ -12,7 +12,11 @@ import GameNews from "./News";
 import HltbPanel from "./Hltb";
 
 export default function Details(props: { id: string }) {
-  const g = () => gameById(props.id);
+  // O mesmo jogo pode estar em mais de uma loja: `copy` é a cópia que Jogar/Instalar usam.
+  const group = () => games.find((x) => x.id === props.id || x.copies?.includes(props.id));
+  const copies = () => (group()?.copies ?? [props.id]).map(gameById).filter((x) => !!x);
+  const [copy, setCopy] = createSignal(props.id);
+  const g = () => gameById(copy()) ?? gameById(props.id);
   const m = () => {
     const id = g()?.steamAppId;
     return id ? meta[id] : undefined;
@@ -22,7 +26,7 @@ export default function Details(props: { id: string }) {
   const [busy, setBusy] = createSignal(false);
   // Conquistas pelo perfil público da Steam (só jogos da própria Steam).
   const [achievements] = createResource(
-    () => (g()?.source === "steam" ? g()?.steamAppId : undefined),
+    () => copies().find((c) => c!.source === "steam")?.steamAppId,
     (id) =>
       api
         .achievements(id)
@@ -82,7 +86,7 @@ export default function Details(props: { id: string }) {
       } else {
         // Com mais de um disco/biblioteca, pergunta onde antes de abrir a loja.
         const targets =
-          game.downloadProgress === undefined ? await api.installTargets(game.source).catch(() => []) : [];
+          !game.busy ? await api.installTargets(game.source).catch(() => []) : [];
         if (targets.length > 1) setPicker(targets);
         else await install();
       }
@@ -144,6 +148,28 @@ export default function Details(props: { id: string }) {
               </Show>
             </div>
             <GenreTags meta={m()} />
+            <Show when={copies().length > 1}>
+              <div class="store-pick" data-nav-group="stores">
+                <span>Abrir pela</span>
+                <div class="seg" role="radiogroup">
+                  <For each={copies()}>
+                    {(c) => (
+                      <button
+                        class="seg-btn"
+                        classList={{ active: c!.id === game().id }}
+                        role="radio"
+                        aria-checked={c!.id === game().id}
+                        data-nav
+                        onClick={() => setCopy(c!.id)}
+                      >
+                        {SOURCE_LABEL[c!.source]}
+                        {c!.installed ? " · instalado" : ""}
+                      </button>
+                    )}
+                  </For>
+                </div>
+              </div>
+            </Show>
             <div class="actions" data-nav-group="actions">
               <button class="btn primary" data-nav onClick={play}>
                 <Glyph b="A" /> {primaryLabel()}
@@ -153,15 +179,15 @@ export default function Details(props: { id: string }) {
                   ▶ Trailer
                 </button>
               </Show>
-              <Show when={game().installed && game().downloadProgress === undefined && runningId() !== game().id}>
+              <Show when={game().installed && !game().busy && runningId() !== game().id}>
                 <button class="btn subtle" data-nav onClick={() => setConfirm(true)}>
                   Desinstalar
                 </button>
               </Show>
             </div>
             <div class="stats">
-              <Show when={playtime(game().playtimeMin)}>{(t) => <div><b>{t()}</b></div>}</Show>
-              <Show when={lastPlayed(game().lastPlayed)}>{(t) => <div>{t()}</div>}</Show>
+              <Show when={playtime(group()?.playtimeMin ?? game().playtimeMin)}>{(t) => <div><b>{t()}</b></div>}</Show>
+              <Show when={lastPlayed(group()?.lastPlayed ?? game().lastPlayed)}>{(t) => <div>{t()}</div>}</Show>
               <LastSession id={game().id} />
               <Show when={size(game().sizeBytes)}>{(t) => <div>{t()} no disco</div>}</Show>
               <Show when={achievements()?.length}>
@@ -192,7 +218,7 @@ export default function Details(props: { id: string }) {
             </section>
           </Show>
 
-          <GameNews appId={game().steamAppId} lastPlayed={game().lastPlayed} />
+          <GameNews appId={game().steamAppId} lastPlayed={game().lastPlayed} art={m()?.header ?? undefined} />
 
           <Show when={achievements()?.length}>
             <section class="row" data-row>

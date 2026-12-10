@@ -21,7 +21,7 @@ import { HeroFacts } from "./GameFacts";
 export default function Home() {
   const focusedGame = () => {
     const id = featured();
-    return id ? gameById(id) : undefined;
+    return id ? (games.find((g) => g.id === id) ?? gameById(id)) : undefined;
   };
   const m = () => {
     const g = focusedGame();
@@ -100,7 +100,10 @@ export default function Home() {
               </div>
               <div class="feat-meta">
                 <span class={`pill ${gameStatus(g).kind}`}>{gameStatus(g).label}</span>
-                <span class="feat-item">{SOURCE_LABEL[g.source]}{g.shared ? " · Família" : ""}</span>
+                <span class="feat-item">
+                  {(g.copies ?? [g.id]).map((id) => SOURCE_LABEL[gameById(id)?.source ?? g.source]).join(" + ")}
+                  {g.shared ? " · Família" : ""}
+                </span>
                 <Show when={playtime(g.playtimeMin)}>{(t) => <span class="feat-item">{t()}</span>}</Show>
                 <Show when={lastPlayed(g.lastPlayed)}>{(t) => <span class="feat-item">{t()}</span>}</Show>
                 <HeroFacts meta={m()} />
@@ -124,7 +127,7 @@ export default function Home() {
             <Row id="recent" title="Continue jogando">
               <For each={cap(played())}>{card("recent")}</For>
               <Show when={cap(played()).length < played().length}>
-                <MoreCard total={played().length} onSelect={() => openLibrary("all", "recent")} />
+                <MoreCard size="lg" total={played().length} onSelect={() => openLibrary("all", "recent")} />
               </Show>
             </Row>
           </Show>

@@ -4,6 +4,9 @@ import { api, on, type Game, type Meta, type Status, type Settings, type Profile
 
 // ---------- Biblioteca ----------
 
+/** Todas as cópias, uma por loja (Armazenamento, abrir/instalar uma cópia específica). */
+export const [allGames, setAllGames] = createStore<Game[]>([]);
+/** O que as telas mostram: o mesmo jogo em duas lojas vira um card só (ver `copies`). */
 export const [games, setGames] = createStore<Game[]>([]);
 export const [loading, setLoading] = createSignal(true);
 export const [meta, setMeta] = createStore<Record<number, Meta>>({});
@@ -18,13 +21,58 @@ export const recent = createMemo(() =>
     .slice(0, 14),
 );
 export const installed = createMemo(() => games.filter((g) => g.installed));
+/** Cada cópia instalada conta separada (ocupam espaço em disco cada uma). */
+export const installedCopies = createMemo(() => allGames.filter((g) => g.installed));
 export const downloading = createMemo(() => games.filter((g) => g.busy));
 export const notInstalled = createMemo(() => games.filter((g) => !g.installed));
 
-export const gameById = (id: string) => games.find((g) => g.id === id);
+export const gameById = (id: string) => allGames.find((g) => g.id === id);
+
+/** Mesmo jogo em lojas diferentes: mesmo app da Steam (a Epic/GOG é casada pelo nome) ou mesmo nome. */
+const sameGameKey = (g: Game) =>
+  g.steamAppId ? `app:${g.steamAppId}` : `t:${g.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")}`;
+
+/** Qual cópia representa o jogo: a instalada, depois a que está baixando, a jogada por último e a da Steam. */
+const rank = (g: Game) => [g.installed ? 1 : 0, g.busy ? 1 : 0, g.lastPlayed ?? 0, g.source === "steam" ? 1 : 0];
+const better = (a: Game, b: Game) => {
+  const [ra, rb] = [rank(a), rank(b)];
+  for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] > rb[i];
+  return false;
+};
+
+export function groupCopies(list: Game[]): Game[] {
+  const groups = new Map<string, Game[]>();
+  for (const g of list) {
+    const k = sameGameKey(g);
+    const arr = groups.get(k);
+    if (arr && !arr.some((x) => x.source === g.source)) arr.push(g);
+    else if (arr) groups.set(`${k}#${g.id}`, [g]); // duas cópias na mesma loja: não junta
+    else groups.set(k, [g]);
+  }
+  const out: Game[] = [];
+  for (const arr of groups.values()) {
+    if (arr.length === 1) {
+      out.push(arr[0]);
+      continue;
+    }
+    const main = arr.reduce((best, g) => (better(g, best) ? g : best));
+    const played = arr.map((g) => g.playtimeMin ?? 0).reduce((a, b) => a + b, 0);
+    out.push({
+      ...main,
+      lastPlayed: Math.max(...arr.map((g) => g.lastPlayed ?? 0)) || undefined,
+      playtimeMin: played || main.playtimeMin,
+      steamAppId: main.steamAppId ?? arr.find((g) => g.steamAppId)?.steamAppId,
+      copies: [main, ...arr.filter((g) => g !== main)].map((g) => g.id),
+    });
+  }
+  return out;
+}
 
 function setLibrary(list: Game[]) {
-  setGames(reconcile(list, { key: "id" }));
+  batch(() => {
+    setAllGames(reconcile(list, { key: "id" }));
+    setGames(reconcile(groupCopies(list), { key: "id" }));
+  });
   requestMeta(list.map((g) => g.steamAppId).filter((x): x is number => !!x));
 }
 

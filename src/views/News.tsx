@@ -9,7 +9,8 @@ import { focusEl, onAction } from "../input";
 const date = (ts: number) =>
   new Date(ts * 1000).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" });
 
-export default function GameNews(props: { appId?: number; lastPlayed?: number }) {
+/** `art`: arte do jogo, no lugar da imagem dos posts que não têm uma (os cartões ficam do mesmo tamanho). */
+export default function GameNews(props: { appId?: number; lastPlayed?: number; art?: string }) {
   const [posts] = createResource(
     () => props.appId,
     (id) => api.gameNews(id).catch(() => [] as NewsPost[]),
@@ -26,9 +27,11 @@ export default function GameNews(props: { appId?: number; lastPlayed?: number })
           <For each={posts()}>
             {(p, i) => (
               <button class="news-card" data-nav onClick={() => setOpen(i())}>
-                <Show when={p.image}>
-                  <img src={p.image!} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />
-                </Show>
+                <span class="news-img" classList={{ placeholder: !p.image }} style={{ "--art": props.art ? `url("${props.art}")` : "none" }}>
+                  <Show when={p.image}>
+                    <img src={p.image!} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />
+                  </Show>
+                </span>
                 <span class="news-text">
                   <span class="news-date">
                     {date(p.date)}

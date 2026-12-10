@@ -57,9 +57,14 @@ export function GameCard(props: {
           </div>
         </Show>
         <div class="card-icons">
-          <span class="icon-badge" title={SOURCE_LABEL[props.game.source]}>
-            <SourceIcon source={props.game.source} />
-          </span>
+          {/* Um ícone por loja onde o jogo está (Steam e Epic, por exemplo). */}
+          <For each={(props.game.copies ?? [props.game.id]).map((id) => gameById(id)?.source ?? props.game.source)}>
+            {(src) => (
+              <span class="icon-badge" title={SOURCE_LABEL[src]}>
+                <SourceIcon source={src} />
+              </span>
+            )}
+          </For>
           <Show when={props.game.shared}>
             <span class="icon-badge" title="Da Família Steam">
               <FamilyIcon />
@@ -366,9 +371,9 @@ export function Carousel(props: { images: string[]; start: number; onClose: (ind
 }
 
 /** Último card de uma fileira: leva à Biblioteca com o filtro certo. */
-export function MoreCard(props: { total: number; onSelect: () => void }) {
+export function MoreCard(props: { total: number; onSelect: () => void; size?: "md" | "lg" }) {
   return (
-    <button class="card more" data-nav onClick={props.onSelect}>
+    <button class="card more" classList={{ lg: props.size === "lg" }} data-nav onClick={props.onSelect}>
       <div class="card-art more-art">
         <span class="more-arrow">→</span>
         <b>Ver todos</b>

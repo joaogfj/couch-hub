@@ -182,7 +182,7 @@ export function HeroFacts(props: { meta?: Meta }) {
   return (
     <>
       <Show when={props.meta?.genres?.length}>
-        <span>{props.meta!.genres!.slice(0, 2).join(" · ")}</span>
+        <span class="feat-item">{props.meta!.genres!.slice(0, 2).join(" · ")}</span>
       </Show>
       <Show when={pad() === "full" || pad() === "none"}>
         <span class={`hero-pad ${pad()}`} title={CONTROLLER[pad()!].title}>

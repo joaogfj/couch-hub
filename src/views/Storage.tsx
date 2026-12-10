@@ -1,7 +1,7 @@
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { createStore } from "solid-js/store";
 import { api, on, type Drive, type Game } from "../api";
-import { installed, meta, push, setFeatured } from "../store";
+import { installedCopies as installed, meta, push, setFeatured } from "../store";
 import { size, SOURCE_LABEL } from "../format";
 import { focusEl, focusFirst } from "../input";
 

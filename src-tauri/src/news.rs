@@ -42,7 +42,7 @@ struct Cached {
 }
 
 fn cache_file() -> std::path::PathBuf {
-    data_dir().join("news-cache.json")
+    data_dir().join("news-cache-v2.json")
 }
 
 fn load_cache() -> HashMap<u32, Cached> {
@@ -78,6 +78,76 @@ pub async fn game_news(state: State<'_, AppState>, app_id: u32) -> Res<Vec<NewsP
 }
 
 async fn fetch(client: &reqwest::Client, app_id: u32) -> anyhow::Result<Vec<NewsPost>> {
+    // Primeiro os eventos da loja: vêm em português quando o estúdio traduziu e
+    // trazem a imagem de capa de cada post. Se falharem, o feed antigo (inglês).
+    match fetch_events(client, app_id).await {
+        Ok(posts) if !posts.is_empty() => return Ok(posts),
+        _ => {}
+    }
+    fetch_feed(client, app_id).await
+}
+
+async fn fetch_events(client: &reqwest::Client, app_id: u32) -> anyhow::Result<Vec<NewsPost>> {
+    let body: Value = client
+        .get("https://store.steampowered.com/events/ajaxgetpartnereventspageable/")
+        .query(&[
+            ("clan_accountid", "0"),
+            ("appid", app_id.to_string().as_str()),
+            ("offset", "0"),
+            ("count", "10"),
+            ("l", "brazilian"),
+        ])
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await?;
+    Ok(parse_events(&body, app_id))
+}
+
+/// Índice do português do Brasil nas listas "localized_*" da Steam (ELanguage).
+const LANG_BRAZILIAN: usize = 22;
+/// SteamID64 de um grupo = esta base + o id da conta do grupo (usado nas URLs das imagens).
+const CLAN_BASE: u64 = 103582791429521408;
+
+fn parse_events(body: &Value, app_id: u32) -> Vec<NewsPost> {
+    let Some(events) = body.get("events").and_then(Value::as_array) else { return vec![] };
+    events
+        .iter()
+        .filter_map(|e| {
+            // Só anúncios (eventos de transmissão, torneios etc. não têm texto).
+            let a = e.get("announcement_body")?;
+            let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+            let gid = s(a, "gid");
+            let title = Some(s(e, "event_name")).filter(|t| !t.trim().is_empty()).unwrap_or_else(|| s(a, "headline"));
+            let blocks = to_blocks(&s(a, "body"));
+            let clan = s(e, "clan_steamid").parse::<u64>().ok().map(|id| id.saturating_sub(CLAN_BASE));
+            let json: Value = serde_json::from_str(&s(e, "jsondata")).unwrap_or(Value::Null);
+            let capsule = json.get("localized_capsule_image").and_then(Value::as_array).and_then(|l| {
+                let pick = |i: usize| l.get(i).and_then(Value::as_str).filter(|h| !h.is_empty());
+                pick(LANG_BRAZILIAN).or_else(|| pick(0))
+            });
+            let image = match (clan, capsule) {
+                (Some(c), Some(h)) => Some(format!("{CLAN_IMG}{c}/{h}")),
+                _ => blocks.iter().find_map(|b| match b {
+                    Block::Image { src } => Some(src.clone()),
+                    _ => None,
+                }),
+            };
+            Some(NewsPost {
+                excerpt: excerpt(&blocks),
+                id: gid.clone(),
+                title: decode_entities(title.trim()),
+                date: a.get("posttime").and_then(Value::as_i64).or_else(|| e.get("rtime32_start_time")?.as_i64())?,
+                url: format!("https://store.steampowered.com/news/app/{app_id}/view/{}", s(e, "gid")),
+                image,
+                blocks,
+            })
+        })
+        .collect()
+}
+
+async fn fetch_feed(client: &reqwest::Client, app_id: u32) -> anyhow::Result<Vec<NewsPost>> {
     // Só os anúncios oficiais: o feed completo mistura matérias de sites (PC Gamer etc.).
     let body: Value = client
         .get("https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/")
@@ -473,7 +543,7 @@ mod tests {
                     }
                 }
             }
-            println!("{id}: {} posts, 1º: {} ({} blocos)", posts.len(), posts[0].title, posts[0].blocks.len());
+            println!("{id}: {} posts, 1º: {} ({} blocos) img={:?}", posts.len(), posts[0].title, posts[0].blocks.len(), posts[0].image);
         }
         });
     }

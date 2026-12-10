@@ -1,6 +1,6 @@
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import type { Game } from "../api";
-import { games, push, setFeatured, switchTab } from "../store";
+import { gameById, games, push, setFeatured, switchTab } from "../store";
 import { GameCard } from "../ui";
 import { focusFirst, onAction } from "../input";
 import { openPicker } from "./RandomPicker";
@@ -53,7 +53,7 @@ export default function Library() {
       f === "all" ? true
       : f === "installed" ? g.installed
       : f === "missing" ? !g.installed
-      : g.source === f,
+      : (g.copies ?? [g.id]).some((id) => gameById(id)?.source === f),
     );
     return sortGames(l, SORTS[sort()].id);
   });
@@ -79,7 +79,7 @@ export default function Library() {
         <For each={FILTERS}>
           {(f) => (
             // Loja sem nenhum jogo (ex.: GOG não instalado) nem aparece.
-            <Show when={!["steam", "epic", "gog"].includes(f.id) || games.some((g) => g.source === f.id)}>
+            <Show when={!["steam", "epic", "gog"].includes(f.id) || games.some((g) => (g.copies ?? [g.id]).some((id) => gameById(id)?.source === f.id))}>
               <button class="chip" classList={{ active: filter() === f.id }} data-nav onClick={() => setFilter(f.id)}>
                 {f.label}
               </button>
