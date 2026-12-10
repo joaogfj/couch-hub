@@ -7,6 +7,7 @@ import { ConfirmDialog, InstallPicker } from "../dialogs";
 import { gameStatus, lastPlayed, playtime, size, SOURCE_LABEL, year } from "../format";
 import { focusEl, focusFirst } from "../input";
 import GameFacts, { GenreTags } from "./GameFacts";
+import { LastSession } from "./Stats";
 
 export default function Details(props: { id: string }) {
   const g = () => gameById(props.id);
@@ -159,6 +160,7 @@ export default function Details(props: { id: string }) {
             <div class="stats">
               <Show when={playtime(game().playtimeMin)}>{(t) => <div><b>{t()}</b></div>}</Show>
               <Show when={lastPlayed(game().lastPlayed)}>{(t) => <div>{t()}</div>}</Show>
+              <LastSession id={game().id} />
               <Show when={size(game().sizeBytes)}>{(t) => <div>{t()} no disco</div>}</Show>
               <Show when={achievements()?.length}>
                 <div>

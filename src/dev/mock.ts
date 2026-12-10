@@ -68,9 +68,36 @@ async function data() {
   return load ? (await load()).default : { games: [], meta: {} };
 }
 
+// Sessões fictícias dos últimos 40 dias (sempre as mesmas): os 5 últimos dias seguidos com jogo,
+// para a sequência aparecer na tela de Estatísticas.
+function mockSessions(games: { id: string; installed: boolean }[]) {
+  const ids = games.filter((g) => g.installed).slice(0, 6).map((g) => g.id);
+  if (!ids.length) return [];
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const out: { gameId: string; start: number; end: number; duration: number }[] = [];
+  const today = new Date();
+  for (let back = 40; back >= 0; back--) {
+    if (back > 4 && rand() < 0.45) continue;
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back, 19, 0).getTime() / 1000;
+    const n = 1 + Math.floor(rand() * 2);
+    let t = day + Math.floor(rand() * 3600);
+    for (let k = 0; k < n; k++) {
+      const duration = 60 * (15 + Math.floor(rand() * 150));
+      // Hoje: só sessões que já terminaram.
+      if (t + duration > Date.now() / 1000) break;
+      out.push({ gameId: ids[Math.floor(rand() * ids.length)], start: t, end: t + duration, duration });
+      t += duration + 600;
+    }
+  }
+  return out;
+}
+
 export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}): Promise<unknown> {
   await new Promise((r) => setTimeout(r, 120));
   switch (cmd) {
+    case "play_sessions":
+      return mockSessions(withDirs((await data()).games) as { id: string; installed: boolean }[]);
     case "cached_library":
     case "scan_library":
       return withDirs((await data()).games);

@@ -6,6 +6,7 @@ import {
 } from "../store";
 import { GameCard, GameLogo, MoreCard, Row } from "../ui";
 import { openLibrary, sortGames, sortLabel } from "./Library";
+import { SurpriseCard } from "./RandomPicker";
 import { gameStatus, lastPlayed, playtime, SOURCE_LABEL } from "../format";
 import { focusFirst, onAction } from "../input";
 
@@ -137,6 +138,11 @@ export default function Home() {
             <Row id="library" title="Na sua biblioteca" count={library().length} sort={sortLabel(librarySort())}>
               <For each={cap(library())}>{card("library")}</For>
               <MoreCard total={library().length} onSelect={() => openLibrary("missing", librarySort())} />
+            </Row>
+          </Show>
+          <Show when={games.length}>
+            <Row id="surprise" title="Sem ideia do que jogar?">
+              <SurpriseCard />
             </Row>
           </Show>
           <Show when={!recent().length && !installed().length && !notInstalled().length}>

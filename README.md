@@ -11,6 +11,11 @@ interface só, com capas, fundos animados e trailers, feita para controle e leve
 - **Arte e trailers** da loja da Steam (jogos da Epic/GOG são casados pelo nome).
 - **Jogar / instalar** pelo próprio launcher de cada loja. A hub some enquanto o jogo roda e volta
   quando ele fecha.
+- **Sessões e estatísticas**: cada jogo aberto pela hub vira uma sessão (`sessions.json`), que dá tempo
+  de jogo e último acesso também para Epic e GOG. A tela Estatísticas (menu) mostra horas na semana,
+  no mês e no total, os últimos 7 dias, os mais jogados e a sequência de dias jogando.
+- **Me surpreenda**: sorteia um jogo (instalados, toda a biblioteca ou nunca jogados) com uma roleta
+  de capas. Pelo card no fim da tela inicial, pelo menu ou pelo □/X na Biblioteca.
 - **Desinstalar e armazenamento**: desinstala pelos detalhes do jogo (Steam pela própria janela, GOG
   pelo desinstalador do jogo, Epic abrindo a biblioteca dela). A aba Armazenamento mostra o espaço de
   cada disco e os jogos instalados do maior para o menor. Com mais de um disco/biblioteca, a hub
@@ -35,6 +40,7 @@ Ajustes > Aparência.
 | ○ | B | Esc | Voltar (na tela inicial abre o menu) |
 | L1 / R1 | LB / RB | Q / E | Trocar de aba |
 | △ | Y | Y | Ordenar a biblioteca ou a fileira focada da tela inicial |
+| □ | X | X | Me surpreenda (na Biblioteca) |
 | Options | ☰ Menu | F1 | Menu: modo console, atualizar, sair |
 | Create | ⧉ View | Tab | Tela cheia / janela |
 

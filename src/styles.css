@@ -1083,3 +1083,121 @@ html { font-family: var(--font, "Segoe UI Variable Display", "Segoe UI", system-
   /* Animações infinitas com duração quase zero piscariam: o fundo fica parado. */
   .ambient > * { animation: none !important; }
 }
+
+/* ---------- Estatísticas e "Me surpreenda" ---------- */
+
+.stats-page { height: 100%; overflow: hidden; padding: 1.5rem var(--pad-x) 30vh; }
+.stat-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; max-width: 80rem; padding: 0.5rem 0 1.5rem; }
+.stat-tile { display: grid; gap: 0.25rem; padding: 1.1rem 1.3rem; border-radius: 0.8rem; background: rgba(243, 245, 249, 0.06); }
+.stat-tile span { color: var(--muted); font-size: 1rem; }
+.stat-tile b { font-size: 2rem; font-weight: 700; }
+.stat-tile small { color: var(--muted); font-size: 0.9rem; }
+.stat-section { padding: 0.5rem 0 1.5rem; max-width: 80rem; }
+.stat-section h2 { font-size: 1.3rem; margin-bottom: 0.75rem; }
+
+.stat-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.75rem; height: 15rem; }
+.stat-bar {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.4rem;
+  border-radius: 0.6rem;
+  transition: background 0.15s, transform 0.15s var(--ease);
+}
+.stat-bar-val { font-size: 0.95rem; font-weight: 650; }
+.stat-bar.zero .stat-bar-val { color: var(--muted); font-weight: 500; }
+.stat-bar-track { position: relative; width: 2.4rem; height: 100%; border-radius: 0.4rem; background: var(--faint); overflow: hidden; }
+.stat-bar-track i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: linear-gradient(0deg, var(--accent), var(--blue-hi));
+  transition: height 0.6s var(--ease);
+}
+.stat-bar-day { color: var(--muted); font-size: 0.95rem; text-transform: capitalize; }
+.stat-bar.today .stat-bar-day { color: var(--fg); font-weight: 650; }
+.stat-bar:focus { background: rgba(243, 245, 249, 0.1); transform: scale(1.04); }
+.stat-bar:focus .stat-bar-track { box-shadow: 0 0 0 0.15rem var(--fg); }
+
+.stat-tops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; max-width: 80rem; }
+.st-game.stat-top { grid-template-columns: 1.5rem 7.5rem minmax(0, 1fr) auto; gap: 1rem; }
+.stat-rank { text-align: center; font-weight: 700; font-size: 1.2rem; opacity: 0.6; }
+
+/* Card "Me surpreenda" na tela inicial */
+.dice-icon { width: 2.6rem; height: 2.6rem; color: var(--blue-hi); }
+.card.surprise .more-art b { text-align: center; }
+.card.surprise:focus .dice-icon { animation: dice-wobble 0.5s var(--ease); }
+@keyframes dice-wobble {
+  30% { transform: rotate(-14deg) scale(1.1); }
+  60% { transform: rotate(10deg) scale(1.05); }
+}
+
+/* Sorteio: a fita fica centrada no índice --pos e desliza até o sorteado, desacelerando. */
+.rp {
+  --w: 10rem;
+  --step: 11.25rem;
+  display: grid;
+  gap: 1.1rem;
+  width: min(64rem, 92vw);
+  padding: 2rem 0;
+  border-radius: 1rem;
+  background: rgba(24, 26, 32, 0.94);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.55);
+  animation: rise 0.25s var(--ease) both;
+  overflow: hidden;
+}
+.rp > :not(.rp-window) { padding: 0 2.25rem; }
+.rp h2 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.6rem; }
+.rp h2 .dice-icon { width: 2rem; height: 2rem; }
+.rp-window {
+  position: relative;
+  height: calc(var(--w) * 1.5 + 2rem);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.rp-track {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  display: flex;
+  transform: translateX(calc(var(--pos) * var(--step) * -1 - var(--w) / 2));
+}
+.rp-track.moving { transition: transform var(--spin) cubic-bezier(0.08, 0.75, 0.15, 1); }
+.rp-cover {
+  flex: none;
+  width: var(--w);
+  margin-right: calc(var(--step) - var(--w));
+  aspect-ratio: 2 / 3;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: #15171c;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s, opacity 0.3s;
+}
+.rp-cover img { width: 100%; height: 100%; object-fit: cover; }
+.rp-cover span { padding: 0.75rem; font-weight: 650; }
+.rp-window.done .rp-cover:not(.win) { opacity: 0.35; }
+.rp-cover.win { transform: scale(1.06); box-shadow: 0 0 0 0.2rem var(--fg), 0 0 0 0.45rem var(--blue), 0 0 2.5rem rgba(47, 125, 255, 0.6); }
+.rp-marker {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin-left: -0.6rem;
+  border: 0.6rem solid transparent;
+  border-bottom-color: var(--fg);
+}
+.rp-result { display: grid; gap: 0.2rem; min-height: 3.4rem; align-content: center; }
+.rp-result b { font-size: 1.5rem; }
+.rp-result span { color: var(--muted); font-size: 1.05rem; }
+.rp-options { display: flex; gap: 0.75rem; }
+.rp .btn[disabled] { opacity: 0.45; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-track.moving { transition-duration: 0s; }
+}

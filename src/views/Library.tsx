@@ -3,6 +3,7 @@ import type { Game } from "../api";
 import { games, push, setFeatured, switchTab } from "../store";
 import { GameCard } from "../ui";
 import { focusFirst, onAction } from "../input";
+import { openPicker } from "./RandomPicker";
 
 const FILTERS = [
   { id: "all", label: "Todos" },
@@ -58,11 +59,15 @@ export default function Library() {
   });
 
   onMount(() => requestAnimationFrame(() => focusFirst(".grid [data-nav]")));
-  // Y troca a ordenação
+  // Y troca a ordenação; X sorteia um jogo.
   onCleanup(
     onAction((a) => {
       if (a === "y") {
         setSort((s) => (s + 1) % SORTS.length);
+        return true;
+      }
+      if (a === "x") {
+        openPicker();
         return true;
       }
     }),

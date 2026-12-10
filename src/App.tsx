@@ -3,7 +3,7 @@ import { api, on } from "./api";
 import { onAction, focusFirst, focusEl } from "./input";
 import { enterConsole, leaveConsole } from "./console";
 import {
-  loadLibrary, loadSettings, pop, refresh, setStatus, stack, status, switchTab, TABS, toast, view, wireEvents, runningId, gameById, myName, myAvatar, settings } from "./store";
+  loadLibrary, loadSettings, pop, push, refresh, setStatus, stack, status, switchTab, TABS, toast, view, wireEvents, runningId, gameById, myName, myAvatar, settings } from "./store";
 import { applyAppearance } from "./appearance";
 import { Backdrop, Clock, Glyph, Hints, Toasts } from "./ui";
 import Home from "./views/Home";
@@ -11,6 +11,8 @@ import Library from "./views/Library";
 import Details from "./views/Details";
 import Settings from "./views/Settings";
 import Storage from "./views/Storage";
+import Stats from "./views/Stats";
+import RandomPicker, { openPicker, pickerOpen } from "./views/RandomPicker";
 import Splash from "./Splash";
 
 const TAB_LABEL = { home: "Início", library: "Biblioteca", storage: "Armazenamento", settings: "Ajustes" } as const;
@@ -81,9 +83,9 @@ export default function App() {
 
   const hints = () => {
     const v = view().name;
-    if (menu()) return [["A", "Escolher"], ["B", "Fechar"]] as const;
+    if (menu() || pickerOpen()) return [["A", "Escolher"], ["B", "Fechar"]] as const;
     if (v === "details") return [["A", "Confirmar"], ["B", "Voltar"], ["☰", "Menu"]] as const;
-    if (v === "library") return [["A", "Abrir"], ["Y", "Ordenar"], ["LB", ""], ["RB", "Abas"], ["☰", "Menu"]] as const;
+    if (v === "library") return [["A", "Abrir"], ["X", "Me surpreenda"], ["Y", "Ordenar"], ["LB", ""], ["RB", "Abas"], ["☰", "Menu"]] as const;
     if (v === "home") return [["A", "Abrir"], ["Y", "Ordenar"], ["LB", ""], ["RB", "Abas"], ["☰", "Menu"]] as const;
     return [["A", "Abrir"], ["LB", ""], ["RB", "Abas"], ["☰", "Menu"]] as const;
   };
@@ -145,6 +147,7 @@ export default function App() {
           <Match when={view().name === "library"}><Library /></Match>
           <Match when={view().name === "storage"}><Storage /></Match>
           <Match when={view().name === "settings"}><Settings /></Match>
+          <Match when={view().name === "stats"}><Stats /></Match>
           <Match when={view().name === "details" && view()} keyed>
             {(v) => <Details id={(v as { id: string }).id} />}
           </Match>
@@ -174,6 +177,12 @@ export default function App() {
             <button class="menu-item" data-nav onClick={() => { closeMenu(); refresh(true).then(() => toast("Biblioteca atualizada")); }}>
               Atualizar biblioteca
             </button>
+            <button class="menu-item" data-nav onClick={() => { closeMenu(); openPicker(); }}>
+              Me surpreenda
+            </button>
+            <button class="menu-item" data-nav onClick={() => { closeMenu(); if (view().name !== "stats") push({ name: "stats" }); }}>
+              Estatísticas
+            </button>
             <button class="menu-item" data-nav onClick={() => { closeMenu(); switchTab("settings"); }}>
               Ajustes
             </button>
@@ -189,6 +198,7 @@ export default function App() {
           </div>
         </div>
       </Show>
+      <RandomPicker />
       <Toasts />
       <Splash />
     </div>

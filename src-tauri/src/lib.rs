@@ -4,6 +4,7 @@ mod epic;
 mod gog;
 mod metadata;
 mod models;
+mod sessions;
 mod settings;
 mod steam;
 mod storage;
@@ -169,6 +170,7 @@ async fn scan_library(app: AppHandle, state: State<'_, AppState>, online: bool) 
     }
 
     let mut games = merge(local_steam, owned, others);
+    sessions::apply(&mut games);
     {
         let matches = state.meta.matches.lock().unwrap();
         for g in games.iter_mut().filter(|g| g.steam_app_id.is_none()) {
@@ -255,6 +257,8 @@ fn watch_game(app: AppHandle, game: Game) {
         if let Some(w) = main_window(&app) {
             let _ = w.hide();
         }
+        let session = sessions::start(&game.id);
+        let mut beat = Instant::now();
         // Folga para launchers que trocam de processo ao abrir.
         let mut misses = 0;
         loop {
@@ -267,7 +271,12 @@ fn watch_game(app: AppHandle, game: Game) {
                     break;
                 }
             }
+            if beat.elapsed() >= Duration::from_secs(60) {
+                sessions::heartbeat(&game.id, session);
+                beat = Instant::now();
+            }
         }
+        sessions::finish(&game.id, session);
         let _ = app.emit("game-state", serde_json::json!({ "id": game.id, "running": false }));
         bring_to_front(&app);
     });
@@ -487,6 +496,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(move |app| {
+            // Aqui (e não antes): a segunda instância sai antes do setup e não fecha a sessão aberta.
+            sessions::recover();
             if console {
                 if let Some(w) = app.get_webview_window("main") {
                     let _ = w.set_fullscreen(true);
@@ -523,6 +534,7 @@ pub fn run() {
             connect_steam,
             disconnect_steam,
             achievements,
+            sessions::play_sessions,
             storage::storage_drives,
             storage::folder_sizes,
             storage::install_targets,
