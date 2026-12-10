@@ -4,6 +4,7 @@ mod epic;
 mod gog;
 mod metadata;
 mod models;
+mod overlay;
 mod settings;
 mod steam;
 mod storage;
@@ -255,6 +256,7 @@ fn watch_game(app: AppHandle, game: Game) {
         if let Some(w) = main_window(&app) {
             let _ = w.hide();
         }
+        overlay::start(&app, &game);
         // Folga para launchers que trocam de processo ao abrir.
         let mut misses = 0;
         loop {
@@ -268,6 +270,7 @@ fn watch_game(app: AppHandle, game: Game) {
                 }
             }
         }
+        overlay::stop(&app);
         let _ = app.emit("game-state", serde_json::json!({ "id": game.id, "running": false }));
         bring_to_front(&app);
     });
@@ -532,6 +535,9 @@ pub fn run() {
             console_mode::console_usage,
             console_mode::console_defaults,
             console_mode::console_pick_file,
+            overlay::ingame_resume,
+            overlay::ingame_stay,
+            overlay::ingame_close_game,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar a Couch Hub");

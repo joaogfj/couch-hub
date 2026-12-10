@@ -1093,3 +1093,16 @@ html { font-family: var(--font, "Segoe UI Variable Display", "Segoe UI", system-
   /* Animações infinitas com duração quase zero piscariam: o fundo fica parado. */
   .ambient > * { animation: none !important; }
 }
+
+/* ---------- Menu dentro do jogo (InGameMenu.tsx) ---------- */
+
+/* Acima do menu principal e dos modais; a confirmação de fechar fica por cima dele. */
+.ingame .ingame-backdrop { z-index: 36; background: rgba(4, 5, 8, 0.86); }
+.ingame .modal-backdrop { z-index: 37; }
+.ingame-menu { width: 30rem; }
+.ingame-head { margin-bottom: 0.75rem; }
+.ingame-head small { color: var(--muted); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.ingame-menu .ingame-head h2 { color: var(--fg); font-size: 1.8rem; font-weight: 700; margin: 0.2rem 0 0.4rem; }
+.ingame-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 1.05rem; }
+.ingame-meta .clock { font-size: 1.05rem; }
+.ingame-menu .hints { margin-top: 1rem; justify-content: center; }

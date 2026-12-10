@@ -146,6 +146,18 @@ export interface Settings {
   homeRowLimit: number;
   homeInstalledSort: "recent" | "playtime" | "alpha" | "size";
   homeLibrarySort: "recent" | "playtime" | "alpha";
+  // Menu dentro do jogo
+  overlayEnabled: boolean;
+  /** "guide+combo": Guide ou View+Menu; "combo": só View+Menu. */
+  overlayTrigger: "guide+combo" | "combo";
+}
+
+/** Payload do evento "ingame-menu" (atalho do controle durante o jogo). */
+export interface InGameInfo {
+  id: string;
+  title: string;
+  /** Início da sessão, em ms (Unix). */
+  startedAt: number;
 }
 
 export interface Status {
@@ -206,7 +218,15 @@ export const api = {
   folderSizes: (items: { id: string; dir: string }[]) => invoke<Record<string, number>>("folder_sizes", { items }),
   installTargets: (source: Source) => invoke<InstallTarget[]>("install_targets", { source }),
   openSteamStorage: () => invoke<void>("open_steam_storage"),
+  ingameResume: () => invoke<void>("ingame_resume"),
+  ingameStay: () => invoke<void>("ingame_stay"),
+  ingameCloseGame: () => invoke<void>("ingame_close_game"),
 };
 
-export const on = <T>(event: string, fn: (payload: T) => void) =>
-  inTauri ? listen<T>(event, (e) => fn(e.payload)) : Promise.resolve(() => {});
+// No navegador (mock), eventos chegam como CustomEvent "mock:<nome>" na window.
+export const on = <T>(event: string, fn: (payload: T) => void) => {
+  if (inTauri) return listen<T>(event, (e) => fn(e.payload));
+  const h = (e: Event) => fn((e as CustomEvent<T>).detail);
+  window.addEventListener(`mock:${event}`, h);
+  return Promise.resolve(() => window.removeEventListener(`mock:${event}`, h));
+};

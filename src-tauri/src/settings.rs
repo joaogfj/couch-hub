@@ -94,6 +94,12 @@ pub struct Settings {
     pub home_installed_sort: String,
     /// Ordem da fileira "Na sua biblioteca": "recent", "playtime", "alpha".
     pub home_library_sort: String,
+
+    // ---------- Menu dentro do jogo ----------
+    /// Atalho do controle abre o menu rápido por cima do jogo.
+    pub overlay_enabled: bool,
+    /// "guide+combo" (Guide ou View+Menu) ou "combo" (só View+Menu; a Steam costuma pegar o Guide).
+    pub overlay_trigger: String,
 }
 
 fn k(process: &str, label: &str, enabled: bool) -> KillEntry {
@@ -143,6 +149,8 @@ impl Default for Settings {
             home_row_limit: 12,
             home_installed_sort: "recent".into(),
             home_library_sort: "playtime".into(),
+            overlay_enabled: true,
+            overlay_trigger: "guide+combo".into(),
         }
     }
 }

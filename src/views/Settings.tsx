@@ -6,6 +6,7 @@ import Accounts from "./settings/Accounts";
 import Appearance from "./settings/Appearance";
 import HomeScreen from "./settings/HomeScreen";
 import ConsoleMode from "./settings/ConsoleMode";
+import Overlay from "./settings/Overlay";
 import Sunshine from "./settings/Sunshine";
 
 // Cada seção dos Ajustes fica em src/views/settings/.
@@ -22,6 +23,7 @@ export default function Settings() {
         <Accounts />
         <Appearance />
         <HomeScreen />
+        <Overlay />
         <ConsoleMode />
         <Sunshine />
       </div>
