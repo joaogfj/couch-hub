@@ -78,6 +78,7 @@ export type View =
   | { name: "library" }
   | { name: "storage" }
   | { name: "settings" }
+  | { name: "stats" }
   | { name: "details"; id: string };
 
 export const TABS = ["home", "library", "storage", "settings"] as const;

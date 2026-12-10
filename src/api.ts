@@ -206,7 +206,17 @@ export const api = {
   folderSizes: (items: { id: string; dir: string }[]) => invoke<Record<string, number>>("folder_sizes", { items }),
   installTargets: (source: Source) => invoke<InstallTarget[]>("install_targets", { source }),
   openSteamStorage: () => invoke<void>("open_steam_storage"),
+  playSessions: () => invoke<PlaySession[]>("play_sessions"),
 };
+
+/** Sessão encerrada de um jogo aberto pela hub. Unix seconds. */
+export interface PlaySession {
+  gameId: string;
+  start: number;
+  end: number;
+  /** Segundos jogados. */
+  duration: number;
+}
 
 export const on = <T>(event: string, fn: (payload: T) => void) =>
   inTauri ? listen<T>(event, (e) => fn(e.payload)) : Promise.resolve(() => {});
