@@ -227,12 +227,13 @@ export function TrailerPlayer(props: { src: string; poster?: string; onClose: ()
 // ---------- Botões do controle ----------
 
 /** Botões no padrão do DualSense (PS5). As chaves seguem a posição Xbox/Gamepad API. */
-// Símbolos do DualSense desenhados em SVG: centralizados em qualquer fonte.
+// Símbolos do DualSense da Tabler Icons (playstation-x/circle/square/triangle), sem o anel externo:
+// o círculo de fundo é desenhado no mesmo SVG.
 const SHAPE: Record<string, () => JSX.Element> = {
-  A: () => <path d="M4.5 4.5l11 11M15.5 4.5l-11 11" />,
-  B: () => <circle cx="10" cy="10" r="6.3" />,
-  X: () => <rect x="4.2" y="4.2" width="11.6" height="11.6" rx="1" />,
-  Y: () => <path d="M10 3.2l7.2 12.4H2.8z" />,
+  A: () => <path d="M8.5 8.5l7 7M8.5 15.5l7 -7" />,
+  B: () => <path d="M7.5 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0" />,
+  X: () => <path d="M8 9a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1l0 -6" />,
+  Y: () => <path d="M7.5 15h9l-4.5 -8l-4.5 8" />,
 };
 const CLASS: Record<string, string> = { A: "cross", B: "circle", X: "square", Y: "triangle" };
 const LABEL: Record<string, string> = { LB: "L1", RB: "R1", "☰": "OPTIONS", "⧉": "CREATE" };
@@ -241,7 +242,11 @@ export function Glyph(props: { b: "A" | "B" | "X" | "Y" | "LB" | "RB" | "☰" | 
   if (shape) {
     return (
       <span class={`glyph ps-${CLASS[props.b]}`}>
-        <svg viewBox="0 0 20 20" aria-hidden="true">{shape()}</svg>
+        {/* Círculo e símbolo no mesmo SVG: alinhados em qualquer escala de tela. */}
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="glyph-bg" cx="12" cy="12" r="12" />
+          {shape()}
+        </svg>
       </span>
     );
   }

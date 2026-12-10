@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@mdi/js": "^7.4.47",
+    "@tabler/icons": "^3.56.0",
     "@tauri-apps/api": "^2",
     "hls.js": "^1",
     "simple-icons": "^16.40.0",
