@@ -10,8 +10,9 @@ import Home from "./views/Home";
 import Library from "./views/Library";
 import Details from "./views/Details";
 import Settings from "./views/Settings";
+import Storage from "./views/Storage";
 
-const TAB_LABEL = { home: "Início", library: "Biblioteca", settings: "Ajustes" } as const;
+const TAB_LABEL = { home: "Início", library: "Biblioteca", storage: "Armazenamento", settings: "Ajustes" } as const;
 
 export default function App() {
   const [menu, setMenu] = createSignal(false);
@@ -141,6 +142,7 @@ export default function App() {
         <Switch>
           <Match when={view().name === "home"}><Home /></Match>
           <Match when={view().name === "library"}><Library /></Match>
+          <Match when={view().name === "storage"}><Storage /></Match>
           <Match when={view().name === "settings"}><Settings /></Match>
           <Match when={view().name === "details" && view()} keyed>
             {(v) => <Details id={(v as { id: string }).id} />}

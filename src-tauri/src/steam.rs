@@ -37,7 +37,7 @@ fn read_vdf(path: &Path) -> Option<Vdf> {
     Some(vdf::parse(&String::from_utf8_lossy(&bytes)))
 }
 
-fn libraries(root: &Path) -> Vec<PathBuf> {
+pub fn libraries(root: &Path) -> Vec<PathBuf> {
     let mut libs = vec![root.to_path_buf()];
     if let Some(v) = read_vdf(&root.join(r"steamapps\libraryfolders.vdf")) {
         if let Some(folders) = v.get("libraryfolders") {

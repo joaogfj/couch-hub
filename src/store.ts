@@ -76,10 +76,11 @@ export function requestMeta(ids: number[]) {
 export type View =
   | { name: "home" }
   | { name: "library" }
+  | { name: "storage" }
   | { name: "settings" }
   | { name: "details"; id: string };
 
-export const TABS = ["home", "library", "settings"] as const;
+export const TABS = ["home", "library", "storage", "settings"] as const;
 export const [stack, setStack] = createSignal<View[]>([{ name: "home" }]);
 export const view = () => stack()[stack().length - 1];
 export const push = (v: View) => setStack((s) => [...s, v]);

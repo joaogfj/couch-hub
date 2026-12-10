@@ -33,6 +33,23 @@ let settings = {
 };
 let consoleActive = false;
 
+const GB = 1024 ** 3;
+const DRIVES = [
+  { letter: "C:", label: "Windows", total: 1000 * GB, free: 182 * GB },
+  { letter: "D:", label: "Jogos", total: 2000 * GB, free: 940 * GB },
+];
+
+// A fixture não tem pasta de instalação: espalha os jogos entre C: e D: e
+// inclui um do GOG sem tamanho (medido por folder_sizes).
+function withDirs(games: unknown[]) {
+  const list = (games as { installed: boolean; installDir?: string; title: string }[]).map((g, i) =>
+    g.installed && !g.installDir
+      ? { ...g, installDir: `${i % 3 ? "D:\\SteamLibrary" : "C:\\Program Files (x86)\\Steam"}\\steamapps\\common\\${g.title}` }
+      : g,
+  );
+  return [...list, { id: "gog:1207658924", source: "gog", title: "The Witcher: Enhanced Edition", installed: true, installDir: "D:\\GOG Games\\The Witcher" }];
+}
+
 async function data() {
   const load = fixtures["./fixture.json"];
   return load ? (await load()).default : { games: [], meta: {} };
@@ -43,7 +60,26 @@ export async function mockInvoke(cmd: string, args: Record<string, unknown> = {}
   switch (cmd) {
     case "cached_library":
     case "scan_library":
-      return (await data()).games;
+      return withDirs((await data()).games);
+    case "storage_drives":
+      return DRIVES;
+    case "install_targets":
+      return args.source === "steam"
+        ? [
+            { ...DRIVES[0], path: "C:\\Program Files (x86)\\Steam" },
+            { ...DRIVES[1], path: "D:\\SteamLibrary" },
+          ]
+        : DRIVES.map((d) => ({ ...d, path: `${d.letter}\\` }));
+    case "folder_sizes":
+      // Tamanho "calculado" estável por id, para a tela de armazenamento.
+      return Object.fromEntries(
+        (args.items as { id: string }[]).map(({ id }) => [id, ([...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 60) * GB + 2 * GB]),
+      );
+    case "uninstall_game":
+      console.info(cmd, args.id);
+      return "steam";
+    case "open_steam_storage":
+      return;
     case "get_meta": {
       const m = (await data()).meta;
       return (args.ids as number[]).map((id) => m[id]).filter(Boolean);

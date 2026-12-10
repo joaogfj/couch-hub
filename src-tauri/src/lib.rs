@@ -6,6 +6,7 @@ mod metadata;
 mod models;
 mod settings;
 mod steam;
+mod storage;
 mod sunshine;
 mod vdf;
 
@@ -521,6 +522,11 @@ pub fn run() {
             connect_steam,
             disconnect_steam,
             achievements,
+            storage::storage_drives,
+            storage::folder_sizes,
+            storage::install_targets,
+            storage::uninstall_game,
+            storage::open_steam_storage,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar a Couch Hub");
